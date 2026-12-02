@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-const repoName = "tngov-2point0";
+const repoName = (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0").replace(/^\/|\/$/g, "");
 
 const nextConfig: NextConfig = {
   output: "export",

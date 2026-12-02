@@ -62,7 +62,7 @@ export default function GovernmentHeader({
   const departmentsRef = useRef<HTMLDivElement>(null);
   const sectionsRef = useRef<HTMLDivElement>(null);
 
-  const basePath = process.env.NODE_ENV === "production" ? "/tngov-2point0" : "";
+  const basePath = process.env.NODE_ENV === "production" ? (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0") : "";
 
   // Close menus on outside click
   useEffect(() => {

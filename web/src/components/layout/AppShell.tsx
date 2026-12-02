@@ -69,7 +69,7 @@ export default function AppShell({
   // Global search input
   const [globalSearch, setGlobalSearch] = useState("");
 
-  const basePath = process.env.NODE_ENV === "production" ? "/tngov-2point0" : "";
+  const basePath = process.env.NODE_ENV === "production" ? (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0") : "";
 
   // Sync workspace if prop changes
   useEffect(() => {
