@@ -109,7 +109,7 @@ export default function DistrictsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -121,7 +121,7 @@ export default function DistrictsPage() {
               <h1 className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
                 {lang === "ta" ? "தமிழ்நாடு 38 மாவட்டங்கள் (District Administration)" : "Tamil Nadu 38 District Collectorates"}
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                 38 Districts
               </span>
             </div>
@@ -139,7 +139,7 @@ export default function DistrictsPage() {
               onClick={() => setViewMode("card")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "card"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="Card View (3 Columns)"
@@ -152,7 +152,7 @@ export default function DistrictsPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="List View (Two Columns)"
@@ -171,7 +171,7 @@ export default function DistrictsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={lang === "ta" ? "மாவட்டத்தின் பெயர் தேடுக..." : "Search district name..."}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#004B87] bg-slate-50 focus:bg-white"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand bg-slate-50 focus:bg-white"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" />
           </div>
@@ -191,14 +191,14 @@ export default function DistrictsPage() {
               {DISTRICT_DETAILS.map((dist) => (
                 <div
                   key={dist.name_en}
-                  className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-[#004B87] hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
+                  className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-brand hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
                 >
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <span className="font-bold text-sm text-slate-900 group-hover:text-[#004B87] transition-colors">
+                      <span className="font-bold text-sm text-slate-900 group-hover:text-brand transition-colors">
                         {lang === "ta" ? dist.name_ta : dist.name_en}
                       </span>
-                      <span className="text-[10px] font-mono bg-blue-50 text-blue-800 px-2 py-0.2 rounded border border-blue-100">
+                      <span className="text-xs font-mono bg-blue-50 text-blue-800 px-2 py-0.2 rounded border border-blue-100">
                         {dist.taluks_count} {lang === "ta" ? "வட்டங்கள்" : "Taluks"}
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export default function DistrictsPage() {
                     <div className="text-xs text-slate-700 font-semibold mt-1.5">
                       {lang === "ta" ? dist.collector_ta : dist.collector_en}
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5 truncate">{dist.address}</div>
+                    <div className="text-xs text-slate-500 mt-0.5 truncate">{dist.address}</div>
 
                     <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1 text-xs text-slate-600">
                       <div className="flex items-center gap-2">
@@ -227,7 +227,7 @@ export default function DistrictsPage() {
                   <div className="pt-2 border-t border-slate-100">
                     <Link
                       href={`/contact-directory?district=${encodeURIComponent(dist.name_en)}`}
-                      className="text-xs font-bold text-[#004B87] hover:underline flex items-center justify-between"
+                      className="text-xs font-bold text-brand hover:underline flex items-center justify-between"
                     >
                       <span>{lang === "ta" ? "மாவட்ட அதிகாரிகள் பட்டியல்" : "View District Officers"}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -242,21 +242,21 @@ export default function DistrictsPage() {
               {DISTRICT_DETAILS.map((dist) => (
                 <div
                   key={dist.name_en}
-                  className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group"
+                  className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#004B87] truncate">
+                      <span className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand truncate">
                         {lang === "ta" ? dist.name_ta : dist.name_en}
                       </span>
-                      <span className="text-[10px] font-mono text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100 shrink-0">
+                      <span className="text-xs font-mono text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-100 shrink-0">
                         {dist.taluks_count} Taluks
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 font-medium truncate">
+                    <p className="text-xs text-slate-600 font-medium truncate">
                       {lang === "ta" ? dist.collector_ta : dist.collector_en}
                     </p>
-                    <p className="text-[10px] text-slate-400 truncate">
+                    <p className="text-xs text-slate-400 truncate">
                       {dist.phone} • {dist.email}
                     </p>
                   </div>
@@ -264,7 +264,7 @@ export default function DistrictsPage() {
                   <div className="flex items-center gap-2 shrink-0">
                     <Link
                       href={`/contact-directory?district=${encodeURIComponent(dist.name_en)}`}
-                      className="text-xs font-bold text-[#004B87] hover:underline whitespace-nowrap"
+                      className="text-xs font-bold text-brand hover:underline whitespace-nowrap"
                     >
                       Officers →
                     </Link>

@@ -35,9 +35,9 @@ export default async function ServiceDetailPage({
       <div className="p-4 md:p-5 max-w-5xl mx-auto w-full space-y-4">
         {/* Breadcrumbs Navigation */}
         <div className="flex items-center gap-1.5 text-xs text-slate-500 border-b border-slate-200 pb-2.5">
-          <Link href="/" className="hover:text-[#004B87]">Home</Link>
+          <Link href="/" className="hover:text-brand">Home</Link>
           <span>/</span>
-          <Link href="/services" className="hover:text-[#004B87]">Citizen Services</Link>
+          <Link href="/services" className="hover:text-brand">Citizen Services</Link>
           <span>/</span>
           <span className="text-slate-800 font-semibold truncate max-w-xs">{service.title_en}</span>
         </div>
@@ -47,13 +47,13 @@ export default async function ServiceDetailPage({
           {/* Header Block: Department, Title, SLA, Fee */}
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-4 border-b border-slate-100">
             <div className="space-y-1">
-              <span className="text-[11px] font-extrabold text-[#173B63] bg-[#E9F2F7] px-2.5 py-0.5 rounded border border-sky-200 inline-block">
+              <span className="text-xs font-bold text-brand-deep bg-brand-50 px-2.5 py-0.5 rounded border border-sky-200 inline-block">
                 {service.dept_en} | {service.dept_ta}
               </span>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 mt-1 tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tracking-tight">
                 {service.title_en}
               </h1>
-              <p className="text-sm font-bold text-[#087F8C]">
+              <p className="text-sm font-bold text-brand">
                 {service.title_ta}
               </p>
               <p className="text-xs text-slate-600 max-w-2xl leading-relaxed mt-1">
@@ -78,7 +78,7 @@ export default async function ServiceDetailPage({
               href={service.official_application_link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#004B87] hover:bg-blue-900 text-white font-extrabold text-xs sm:text-sm transition-all shadow-xs"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-brand hover:bg-blue-900 text-white font-bold text-xs sm:text-sm transition-all shadow-xs"
             >
               <span>APPLY / OPEN OFFICIAL SERVICE</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -128,37 +128,37 @@ export default async function ServiceDetailPage({
             {/* Who Can Apply & Eligibility */}
             <div className="space-y-3">
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#173B63] mb-1">
+                <h3 className="text-xs font-bold tracking-wider text-brand-deep mb-1">
                   Who Can Apply / யார் விண்ணப்பிக்கலாம்?
                 </h3>
                 <p className="text-xs text-slate-700 leading-relaxed font-medium">
                   {service.who_can_apply_en}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {service.who_can_apply_ta}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#173B63] mb-1">
+                <h3 className="text-xs font-bold tracking-wider text-brand-deep mb-1">
                   Statutory Eligibility / தகுதி வரம்பு
                 </h3>
                 <p className="text-xs text-slate-700 leading-relaxed font-medium">
                   {service.eligibility_en}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {service.eligibility_ta}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#173B63] mb-1">
+                <h3 className="text-xs font-bold tracking-wider text-brand-deep mb-1">
                   Application Procedure / விண்ணப்பிக்கும் முறை
                 </h3>
                 <p className="text-xs text-slate-700 leading-relaxed font-medium">
                   {service.application_procedure_en}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {service.application_procedure_ta}
                 </p>
               </div>
@@ -167,14 +167,14 @@ export default async function ServiceDetailPage({
             {/* Required Documents Checklist */}
             <div id="documents-checklist" className="space-y-3">
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#173B63] mb-1.5">
+                <h3 className="text-xs font-bold tracking-wider text-brand-deep mb-1.5">
                   Required Documents / தேவையான ஆவணங்கள்
                 </h3>
                 <ul className="space-y-1.5 text-xs">
                   {service.required_documents.map((doc, idx) => (
                     <li key={idx} className="flex items-start gap-2 text-slate-700">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                      <span className="font-medium text-[11px]">{doc}</span>
+                      <span className="font-medium text-xs">{doc}</span>
                     </li>
                   ))}
                 </ul>
@@ -183,35 +183,35 @@ export default async function ServiceDetailPage({
               {/* Delivery Attributes */}
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
                 <div>
-                  <span className="font-bold text-slate-500 block text-[10px] uppercase">
+                  <span className="font-bold text-slate-500 block text-xs uppercase">
                     Application Mode
                   </span>
-                  <span className="font-semibold text-slate-800 text-[11px]">{service.application_mode}</span>
+                  <span className="font-semibold text-slate-800 text-xs">{service.application_mode}</span>
                 </div>
                 <div>
-                  <span className="font-bold text-slate-500 block text-[10px] uppercase">
+                  <span className="font-bold text-slate-500 block text-xs uppercase">
                     Statutory Government Order (G.O.)
                   </span>
-                  <span className="font-semibold text-slate-800 text-[11px]">{service.related_gos}</span>
+                  <span className="font-semibold text-slate-800 text-xs">{service.related_gos}</span>
                 </div>
                 <div>
-                  <span className="font-bold text-slate-500 block text-[10px] uppercase">
+                  <span className="font-bold text-slate-500 block text-xs uppercase">
                     Competent Government Office
                   </span>
-                  <span className="font-semibold text-slate-800 text-[11px]">{service.related_office}</span>
+                  <span className="font-semibold text-slate-800 text-xs">{service.related_office}</span>
                 </div>
                 <div>
-                  <span className="font-bold text-slate-500 block text-[10px] uppercase">
+                  <span className="font-bold text-slate-500 block text-xs uppercase">
                     Citizen Grievance Redressal Channel
                   </span>
-                  <span className="font-semibold text-amber-800 text-[11px]">{service.grievance_channel}</span>
+                  <span className="font-semibold text-amber-800 text-xs">{service.grievance_channel}</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Audit Verification Footer */}
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center text-[10px] text-slate-400 gap-1.5">
+          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-1.5">
             <span>
               Last Verified Date: <strong>{service.last_verified_date}</strong>
             </span>

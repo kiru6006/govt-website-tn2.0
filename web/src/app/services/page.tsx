@@ -159,7 +159,7 @@ export default function ServicesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -171,7 +171,7 @@ export default function ServicesPage() {
               <h1 className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
                 {lang === "ta" ? "பொதுமக்கள் சேவை கண்டுபிடிப்பான் (Service Finder)" : "Citizen Service Finder"}
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                 {filteredServices.length} {lang === "ta" ? "சேவைகள்" : "Services"}
               </span>
             </div>
@@ -189,7 +189,7 @@ export default function ServicesPage() {
               onClick={() => setViewMode("card")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "card"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="Card View (3 Columns)"
@@ -202,7 +202,7 @@ export default function ServicesPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="List View (Two Columns)"
@@ -225,7 +225,7 @@ export default function ServicesPage() {
                   ? "சேவை பெயர், துறை, சான்றிதழ் தேடுக..."
                   : "Search services, certificates, schemes..."
               }
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#004B87] bg-slate-50 focus:bg-white"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand bg-slate-50 focus:bg-white"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" />
           </div>
@@ -237,7 +237,7 @@ export default function ServicesPage() {
                 onClick={() => setSelectedCategory(c.id)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                   selectedCategory === c.id
-                    ? "bg-[#004B87] text-white shadow-xs font-bold"
+                    ? "bg-brand text-white shadow-xs font-bold"
                     : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
                 }`}
               >
@@ -253,37 +253,37 @@ export default function ServicesPage() {
             {filteredServices.map((service) => (
               <div
                 key={service.id}
-                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-[#004B87] hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
+                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-brand hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
               >
                 <div>
                   <div className="flex justify-between items-start gap-2 mb-2">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    <span className="text-xs font-mono font-bold tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                       {service.channel}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       <Clock className="w-3 h-3" /> SLA: {service.sla_days} {lang === "ta" ? "நாட்கள்" : "Days"}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#004B87] leading-tight transition-colors">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-brand leading-tight transition-colors">
                     {lang === "ta" ? service.name_ta : service.name_en}
                   </h3>
-                  <p className="text-[11px] text-slate-500 font-medium mt-1 truncate">
+                  <p className="text-xs text-slate-500 font-medium mt-1 truncate">
                     {lang === "ta" ? service.department_ta : service.department_en}
                   </p>
 
                   <div className="mt-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
                     <div className="flex justify-between items-center text-slate-700">
-                      <span className="font-medium text-[11px]">{lang === "ta" ? "அரசு கட்டணம்:" : "Official Fee:"}</span>
-                      <span className="font-bold font-mono text-[11px]">
+                      <span className="font-medium text-xs">{lang === "ta" ? "அரசு கட்டணம்:" : "Official Fee:"}</span>
+                      <span className="font-bold font-mono text-xs">
                         {service.fee_inr === 0 ? "FREE / இலவசம்" : `₹${service.fee_inr}`}
                       </span>
                     </div>
                     <div>
-                      <span className="font-medium text-slate-700 block text-[11px] mb-0.5">
+                      <span className="font-medium text-slate-700 block text-xs mb-0.5">
                         {lang === "ta" ? "தேவையான ஆவணங்கள்:" : "Required Documents:"}
                       </span>
-                      <ul className="list-disc list-inside text-slate-600 text-[10px] space-y-0.5">
+                      <ul className="list-disc list-inside text-slate-600 text-xs space-y-0.5">
                         {service.required_docs.slice(0, 2).map((doc, idx) => (
                           <li key={idx} className="truncate">
                             {doc}
@@ -297,7 +297,7 @@ export default function ServicesPage() {
                 <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                   <Link
                     href={`/services/${service.id}`}
-                    className="text-xs font-bold text-[#004B87] hover:underline"
+                    className="text-xs font-bold text-brand hover:underline"
                   >
                     {lang === "ta" ? "விவரம்" : "Details"} →
                   </Link>
@@ -305,7 +305,7 @@ export default function ServicesPage() {
                     href={service.action_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#004B87] hover:bg-blue-900 text-white font-bold text-xs transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-brand hover:bg-blue-900 text-white font-bold text-xs transition-colors shadow-xs"
                   >
                     <span>{lang === "ta" ? "விண்ணப்பிக்க" : "Apply"}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -320,24 +320,24 @@ export default function ServicesPage() {
             {filteredServices.map((service) => (
               <div
                 key={service.id}
-                className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group"
+                className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-mono font-bold uppercase text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 shrink-0">
+                    <span className="text-xs font-mono font-bold uppercase text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 shrink-0">
                       {service.channel}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded shrink-0">
+                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded shrink-0">
                       SLA: {service.sla_days}d
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded shrink-0">
+                    <span className="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded shrink-0">
                       {service.fee_inr === 0 ? "FREE" : `₹${service.fee_inr}`}
                     </span>
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] truncate">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand truncate">
                     {lang === "ta" ? service.name_ta : service.name_en}
                   </h3>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-xs text-slate-500 truncate">
                     {lang === "ta" ? service.department_ta : service.department_en}
                   </p>
                 </div>
@@ -345,7 +345,7 @@ export default function ServicesPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   <Link
                     href={`/services/${service.id}`}
-                    className="text-xs font-semibold text-slate-600 hover:text-[#004B87] px-2 py-1 rounded hover:bg-slate-100"
+                    className="text-xs font-semibold text-slate-600 hover:text-brand px-2 py-1 rounded hover:bg-slate-100"
                   >
                     {lang === "ta" ? "விவரம்" : "Details"}
                   </Link>
@@ -353,7 +353,7 @@ export default function ServicesPage() {
                     href={service.action_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#004B87] hover:bg-blue-900 text-white font-bold text-xs shadow-xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-brand hover:bg-blue-900 text-white font-bold text-xs shadow-xs"
                   >
                     <span>{lang === "ta" ? "விண்ணப்பி" : "Apply"}</span>
                     <ExternalLink className="w-3 h-3" />

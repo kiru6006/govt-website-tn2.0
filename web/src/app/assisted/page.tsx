@@ -56,28 +56,28 @@ export default function AssistedAccessPage() {
     <AppShell activeWorkspace="official" lang={lang} onLanguageChange={setLang}>
       <div className="p-4 md:p-5 max-w-5xl mx-auto w-full space-y-4">
         {/* Operator Identity Banner */}
-        <div className="bg-[#002B49] text-white p-4 rounded-xl border-l-4 border-amber-500 shadow-xs flex flex-wrap justify-between items-center gap-3">
+        <div className="surface-dark bg-brand-ink text-white p-4 rounded-xl border-l-4 border-marigold flex flex-wrap justify-between items-center gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+              <span className="bg-marigold text-slate-950 text-xs font-bold px-2 py-0.5 rounded tracking-wider">
                 e-Sevai Kiosk Mode
               </span>
               <h1 className="text-sm sm:text-base font-bold tracking-tight">
                 {lang === "ta" ? "உதவி பெறும் சேவை மையம் (இ-சேவை முகப்பு)" : "Assisted Access Operator Console"}
               </h1>
             </div>
-            <p className="text-[11px] text-slate-300 mt-0.5">
+            <p className="text-xs text-slate-300 mt-0.5">
               Center: TN-ESEVAI-CHE-042 (Guindy Kiosk) | Operator: M. Senthilkumar (Active)
             </p>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-800 font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span>TNeGA Gateway Connected</span>
           </div>
         </div>
 
       {/* Progress Flow Steps */}
-      <nav aria-label="Assisted workflow progress" className="bg-white border-b border-slate-200 py-3 px-4 shadow-sm">
+      <nav aria-label="Assisted workflow progress" className="bg-white border border-slate-200 rounded-xl py-3 px-4">
         <div className="max-w-4xl mx-auto flex justify-between items-center">
           {[
             { num: 1, ta: "1. குடிமக்கள் சரிபார்ப்பு", en: "1. Citizen Verification" },
@@ -194,7 +194,7 @@ export default function AssistedAccessPage() {
             <div className="flex justify-end pt-2">
               <button
                 onClick={handleNextStep}
-                className="bg-[#004B87] hover:bg-blue-900 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2"
+                className="bg-brand hover:bg-blue-900 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2"
               >
                 <span>{lang === "ta" ? "அடுத்த படி: சேவை தேர்வு" : "Next: Service Selection"}</span>
                 <span>→</span>
@@ -225,7 +225,7 @@ export default function AssistedAccessPage() {
                 <div key={cat.id} className="border border-slate-200 rounded-xl p-3 bg-slate-50">
                   <div className="text-xs font-bold text-blue-900 mb-1 flex items-center justify-between">
                     <span>{lang === "ta" ? cat.title_ta : cat.title_en}</span>
-                    <span className="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-mono">
                       SLA: {cat.sla}
                     </span>
                   </div>
@@ -256,12 +256,12 @@ export default function AssistedAccessPage() {
             <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
               <div>
                 <span className="text-xs text-emerald-800 font-semibold uppercase">{lang === "ta" ? "தேர்ந்தெடுக்கப்பட்ட சேவை" : "Selected Service"}:</span>
-                <p className="text-sm font-extrabold text-emerald-950">{selectedService}</p>
-                <p className="text-[11px] text-emerald-700 font-medium">Department: {selectedDept} | SLA: {sla}</p>
+                <p className="text-sm font-bold text-emerald-950">{selectedService}</p>
+                <p className="text-xs text-emerald-700 font-medium">Department: {selectedDept} | SLA: {sla}</p>
               </div>
               <div className="text-right">
                 <span className="text-xs text-emerald-800 font-semibold">{lang === "ta" ? "அரசு கட்டணம்" : "Statutory Fee"}:</span>
-                <p className="text-base font-black text-emerald-900">{fee}</p>
+                <p className="text-base font-bold text-emerald-900">{fee}</p>
               </div>
             </div>
 
@@ -274,7 +274,7 @@ export default function AssistedAccessPage() {
               </button>
               <button
                 onClick={handleNextStep}
-                className="bg-[#004B87] hover:bg-blue-900 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2"
+                className="bg-brand hover:bg-blue-900 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2"
               >
                 <span>{lang === "ta" ? "அடுத்த படி: ஆவண சரிபார்ப்பு" : "Next: Document Sighting"}</span>
                 <span>→</span>
@@ -318,7 +318,7 @@ export default function AssistedAccessPage() {
                   />
                   <div className="text-xs font-semibold text-slate-800">
                     <p>{lang === "ta" ? doc.label_ta : doc.label_en}</p>
-                    <span className="text-[10px] text-emerald-700 font-bold">✓ Sighted in Original</span>
+                    <span className="text-xs text-emerald-700 font-bold">✓ Sighted in Original</span>
                   </div>
                 </label>
               ))}
@@ -331,7 +331,7 @@ export default function AssistedAccessPage() {
                   {lang === "ta" ? "கட்டணம் செலுத்தும் முறை: ரொக்கம் / UPI (₹60 பெறப்பட்டது)" : "Payment Mode: Cash / UPI (₹60 Received)"}
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
                 Paid Verified
               </span>
             </div>
@@ -357,48 +357,48 @@ export default function AssistedAccessPage() {
         {/* Step 4: Official Acknowledgement Receipt */}
         {step === 4 && (
           <div className="flex flex-col gap-4">
-            <div className="bg-white rounded-2xl border-2 border-slate-800 p-6 sm:p-8 shadow-lg flex flex-col gap-6 print:border-none print:shadow-none">
+            <div className="bg-white rounded-2xl border-2 border-slate-800 p-6 sm:p-8 flex flex-col gap-6 print:border-none">
               {/* Receipt Header */}
               <div className="border-b-2 border-slate-800 pb-4 flex justify-between items-start">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full border-2 border-slate-800 flex items-center justify-center font-black text-xs text-slate-900">
+                  <div className="w-12 h-12 rounded-full border-2 border-slate-800 flex items-center justify-center font-bold text-xs text-slate-900">
                     TN GOV
                   </div>
                   <div>
-                    <h3 className="text-base font-extrabold text-slate-950 uppercase tracking-tight">
+                    <h3 className="text-base font-bold text-slate-950 uppercase tracking-tight">
                       தமிழ்நாடு மின் ஆளுமை முகமை (TNeGA)
                     </h3>
                     <p className="text-xs font-bold text-slate-700">
                       Tamil Nadu e-Governance Agency - e-Sevai Kiosk Acknowledgment
                     </p>
-                    <p className="text-[11px] text-slate-500 font-mono">
+                    <p className="text-xs text-slate-500 font-mono">
                       Center: Guindy Kiosk (TN-ESEVAI-CHE-042) | Operator: M. Senthilkumar
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <span className="inline-block bg-slate-900 text-white text-[10px] font-black px-2.5 py-1 rounded font-mono">
+                  <span className="inline-block bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded font-mono">
                     OFFICIAL STATUTORY RECEIPT
                   </span>
-                  <p className="text-xs font-extrabold text-slate-900 mt-1 font-mono">{receiptNumber}</p>
-                  <p className="text-[10px] text-slate-500">{submissionDate}</p>
+                  <p className="text-xs font-bold text-slate-900 mt-1 font-mono">{receiptNumber}</p>
+                  <p className="text-xs text-slate-500">{submissionDate}</p>
                 </div>
               </div>
 
               {/* Receipt Body */}
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold text-slate-500">Applicant Details / விண்ணப்பதாரர்:</span>
-                  <p className="font-extrabold text-slate-900 text-sm">{citizenName}</p>
+                  <span className="text-xs uppercase font-bold text-slate-500">Applicant Details / விண்ணப்பதாரர்:</span>
+                  <p className="font-bold text-slate-900 text-sm">{citizenName}</p>
                   <p className="text-slate-600 font-mono">ID / Aadhaar: {citizenId}</p>
                   <p className="text-slate-600">Mobile: {citizenMobile}</p>
                   <p className="text-slate-600">District: {citizenDistrict}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold text-slate-500">Service Particulars / சேவை விவரம்:</span>
-                  <p className="font-extrabold text-blue-900 text-sm">{selectedService}</p>
+                  <span className="text-xs uppercase font-bold text-slate-500">Service Particulars / சேவை விவரம்:</span>
+                  <p className="font-bold text-blue-900 text-sm">{selectedService}</p>
                   <p className="text-slate-600">Department: {selectedDept}</p>
                   <p className="text-slate-600">Statutory SLA Target: <span className="font-bold text-emerald-800">{sla}</span></p>
                   <p className="text-slate-600">Fee Received: <span className="font-bold">{fee} (Receipt #{receiptNumber.slice(-5)})</span></p>
@@ -411,26 +411,26 @@ export default function AssistedAccessPage() {
                   <QrCode className="w-14 h-14 text-slate-900" />
                   <div className="text-xs">
                     <p className="font-bold text-slate-900">QR Code for Instant SMS & Portal Tracking</p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Scan or visit <span className="font-mono text-blue-700">tngov.tn.gov.in/status</span> with application number
                     </p>
-                    <p className="text-[10px] text-emerald-700 font-bold mt-0.5">
+                    <p className="text-xs text-emerald-700 font-bold mt-0.5">
                       ✓ Digital Token Signature Validated
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right border-l border-slate-300 pl-4">
-                  <span className="text-[10px] text-slate-400 font-bold block mb-4">Authorized Operator Seal:</span>
+                  <span className="text-xs text-slate-400 font-bold block mb-4">Authorized Operator Seal:</span>
                   <div className="text-xs font-mono font-bold text-slate-800 border-b border-dashed border-slate-400 pb-1">
                     [TNeGA-DIGITAL-SIGN]
                   </div>
-                  <span className="text-[9px] text-slate-500">e-Sevai Officer TN-042</span>
+                  <span className="text-xs text-slate-500">e-Sevai Officer TN-042</span>
                 </div>
               </div>
 
               {/* Notice */}
-              <p className="text-[10px] text-slate-500 italic text-center border-t border-slate-200 pt-3">
+              <p className="text-xs text-slate-500 italic text-center border-t border-slate-200 pt-3">
                 * Note: This is an official digital acknowledgment receipt under the Tamil Nadu Right to Services Act. The competent authority will process the request within the stipulated statutory period.
               </p>
             </div>

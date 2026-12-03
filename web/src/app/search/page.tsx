@@ -105,7 +105,7 @@ function SearchContent() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -117,7 +117,7 @@ function SearchContent() {
               <h1 className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
                 {lang === "ta" ? "ஒருங்கிணைந்த அரசுத் தேடல்" : "Unified Citizen Search"}
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                 {totalResults} {lang === "ta" ? "முடிவுகள்" : "Results"}
               </span>
             </div>
@@ -135,7 +135,7 @@ function SearchContent() {
               onClick={() => setViewMode("card")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "card"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="Card View"
@@ -148,7 +148,7 @@ function SearchContent() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="List View (Two Columns)"
@@ -171,7 +171,7 @@ function SearchContent() {
                   ? "சாதிச் சான்றிதழ், உதவித்தொகை, அரசாணை எண், மாவட்ட ஆட்சியர்..."
                   : "Search anything: Community Certificate, Patta, CMCHIS, Collector..."
               }
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#004B87] bg-slate-50 focus:bg-white"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand bg-slate-50 focus:bg-white"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           </div>
@@ -192,13 +192,13 @@ function SearchContent() {
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
                 activeTab === tab.id
-                  ? "bg-[#004B87] text-white shadow-xs font-bold"
+                  ? "bg-brand text-white shadow-xs font-bold"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                className={`text-xs px-1.5 py-0.2 rounded-full ${
                   activeTab === tab.id ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -213,25 +213,25 @@ function SearchContent() {
           {/* Services Section */}
           {(activeTab === "ALL" || activeTab === "SERVICE") && matchedServices.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="text-xs font-bold tracking-wider text-slate-500">
                 {lang === "ta" ? "அரசு சேவைகள்" : "Citizen Services"} ({matchedServices.length})
               </h2>
               <div className={viewMode === "card" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" : "grid grid-cols-1 lg:grid-cols-2 gap-2.5"}>
                 {matchedServices.map((srv) => (
-                  <div key={srv.id} className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-[#004B87] transition-all flex flex-col justify-between gap-2 group">
+                  <div key={srv.id} className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-brand transition-all flex flex-col justify-between gap-2 group">
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 mb-1">
+                      <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
                         <span className="font-mono bg-blue-50 text-blue-800 px-1.5 py-0.2 rounded">{srv.id}</span>
                         <span className="font-bold text-emerald-700">SLA: {srv.sla}</span>
                       </div>
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] transition-colors truncate">
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand transition-colors truncate">
                         {lang === "ta" ? srv.title_ta : srv.title_en}
                       </h3>
-                      <p className="text-[11px] text-slate-500 truncate">{lang === "ta" ? srv.dept_ta : srv.dept_en}</p>
+                      <p className="text-xs text-slate-500 truncate">{lang === "ta" ? srv.dept_ta : srv.dept_en}</p>
                     </div>
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[11px] font-mono text-slate-600 font-bold">{srv.fee}</span>
-                      <Link href={`/services/${srv.id}`} className="text-xs font-bold text-[#004B87] hover:underline">
+                      <span className="text-xs font-mono text-slate-600 font-bold">{srv.fee}</span>
+                      <Link href={`/services/${srv.id}`} className="text-xs font-bold text-brand hover:underline">
                         Apply →
                       </Link>
                     </div>
@@ -244,22 +244,22 @@ function SearchContent() {
           {/* Schemes Section */}
           {(activeTab === "ALL" || activeTab === "SCHEME") && matchedSchemes.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="text-xs font-bold tracking-wider text-slate-500">
                 {lang === "ta" ? "அரசு திட்டங்கள்" : "Government Schemes"} ({matchedSchemes.length})
               </h2>
               <div className={viewMode === "card" ? "grid grid-cols-1 md:grid-cols-2 gap-3" : "grid grid-cols-1 lg:grid-cols-2 gap-2.5"}>
                 {matchedSchemes.map((sch) => (
-                  <div key={sch.id} className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group">
+                  <div key={sch.id} className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group">
                     <div className="min-w-0 flex-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-800 px-1.5 py-0.2 rounded">
+                      <span className="text-xs font-bold tracking-wider bg-blue-50 text-blue-800 px-1.5 py-0.2 rounded">
                         {sch.category}
                       </span>
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] truncate mt-1">
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand truncate mt-1">
                         {lang === "ta" ? sch.name_ta : sch.name_en}
                       </h3>
-                      <p className="text-[11px] text-slate-500 truncate">{sch.benefits}</p>
+                      <p className="text-xs text-slate-500 truncate">{sch.benefits}</p>
                     </div>
-                    <a href={sch.official_url} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded bg-[#004B87] text-white text-xs font-bold shrink-0">
+                    <a href={sch.official_url} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded bg-brand text-white text-xs font-bold shrink-0">
                       Apply
                     </a>
                   </div>
@@ -271,22 +271,22 @@ function SearchContent() {
           {/* Documents Section */}
           {(activeTab === "ALL" || activeTab === "DOCUMENT") && matchedDocs.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="text-xs font-bold tracking-wider text-slate-500">
                 {lang === "ta" ? "அரசாணைகள்" : "Government Orders"} ({matchedDocs.length})
               </h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                 {matchedDocs.map((doc) => (
-                  <div key={doc.id} className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group">
+                  <div key={doc.id} className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group">
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[9px] font-bold text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded">
+                      <span className="font-mono text-xs font-bold text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded">
                         {doc.id}
                       </span>
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] truncate mt-0.5">
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand truncate mt-0.5">
                         {lang === "ta" ? doc.subject_ta : doc.subject_en}
                       </h3>
-                      <p className="text-[11px] text-slate-500 truncate">{doc.dept_en} • {doc.date}</p>
+                      <p className="text-xs text-slate-500 truncate">{doc.dept_en} • {doc.date}</p>
                     </div>
-                    <a href={doc.url} className="px-2 py-1 rounded bg-[#004B87] text-white text-xs font-bold shrink-0">
+                    <a href={doc.url} className="px-2 py-1 rounded bg-brand text-white text-xs font-bold shrink-0">
                       PDF
                     </a>
                   </div>
@@ -298,24 +298,24 @@ function SearchContent() {
           {/* Contacts Section */}
           {(activeTab === "ALL" || activeTab === "CONTACT") && matchedContacts.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="text-xs font-bold tracking-wider text-slate-500">
                 {lang === "ta" ? "அதிகாரிகள் தொடர்பு" : "Government Contacts"} ({matchedContacts.length})
               </h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                 {matchedContacts.slice(0, 20).map((off) => (
-                  <div key={off.id} className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group">
+                  <div key={off.id} className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] truncate">
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand truncate">
                         {lang === "ta" ? off.name_ta : off.name_en}
                       </h3>
-                      <p className="text-[11px] text-slate-600 font-medium truncate">
+                      <p className="text-xs text-slate-600 font-medium truncate">
                         {lang === "ta" ? off.designation_ta : off.designation_en}
                       </p>
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-xs text-slate-400 truncate">
                         {off.department_en} • {off.phone}
                       </p>
                     </div>
-                    <Link href={`/contact-directory?q=${encodeURIComponent(off.name_en)}`} className="text-xs font-bold text-[#004B87] hover:underline shrink-0">
+                    <Link href={`/contact-directory?q=${encodeURIComponent(off.name_en)}`} className="text-xs font-bold text-brand hover:underline shrink-0">
                       View →
                     </Link>
                   </div>
@@ -327,7 +327,7 @@ function SearchContent() {
           {/* Districts Section */}
           {(activeTab === "ALL" || activeTab === "DISTRICT") && matchedDistricts.length > 0 && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="text-xs font-bold tracking-wider text-slate-500">
                 {lang === "ta" ? "மாவட்டங்கள்" : "Districts"} ({matchedDistricts.length})
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
