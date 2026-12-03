@@ -9,13 +9,14 @@ interface FooterProps {
 
 export default function FooterSitemap({ lang }: FooterProps) {
   return (
-    <footer id="sitemap" className="w-full bg-[#0c1e33] text-slate-300 text-xs pt-12 pb-8 border-t-4 border-[#173B63]">
+    <footer id="sitemap" className="surface-dark w-full bg-brand-ink text-slate-300 text-xs pt-12 pb-8 border-t-2 border-brand relative">
+      <div className="absolute top-0 left-0 right-0 h-[3px] bg-marigold w-32" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Top Categorized Sitemap Columns */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 pb-10 border-b border-slate-800">
           {/* Column 1: Government & Administration */}
           <div>
-            <h4 className="text-white font-extrabold text-xs uppercase tracking-wider mb-3 border-b border-slate-700 pb-1">
+            <h4 className="text-white font-bold text-xs tracking-wider mb-3 border-b border-slate-700 pb-1">
               {lang === "ta" ? "அரசு நிர்வாகம்" : "Government"}
             </h4>
             <ul className="space-y-2 text-slate-400">
@@ -49,7 +50,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
 
           {/* Column 2: Citizen Services */}
           <div>
-            <h4 className="text-white font-extrabold text-xs uppercase tracking-wider mb-3 border-b border-slate-700 pb-1">
+            <h4 className="text-white font-bold text-xs tracking-wider mb-3 border-b border-slate-700 pb-1">
               {lang === "ta" ? "பொதுமக்கள் சேவைகள்" : "Citizen Services"}
             </h4>
             <ul className="space-y-2 text-slate-400">
@@ -83,7 +84,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
 
           {/* Column 3: Schemes & Benefits */}
           <div>
-            <h4 className="text-white font-extrabold text-xs uppercase tracking-wider mb-3 border-b border-slate-700 pb-1">
+            <h4 className="text-white font-bold text-xs tracking-wider mb-3 border-b border-slate-700 pb-1">
               {lang === "ta" ? "அரசு நலத்திட்டங்கள்" : "Schemes & Benefits"}
             </h4>
             <ul className="space-y-2 text-slate-400">
@@ -117,7 +118,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
 
           {/* Column 4: Districts & Documents */}
           <div>
-            <h4 className="text-white font-extrabold text-xs uppercase tracking-wider mb-3 border-b border-slate-700 pb-1">
+            <h4 className="text-white font-bold text-xs tracking-wider mb-3 border-b border-slate-700 pb-1">
               {lang === "ta" ? "மாவட்டங்கள் & ஆவணங்கள்" : "Districts & Docs"}
             </h4>
             <ul className="space-y-2 text-slate-400">
@@ -151,7 +152,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
 
           {/* Column 5: Contacts & Directory */}
           <div>
-            <h4 className="text-white font-extrabold text-xs uppercase tracking-wider mb-3 border-b border-slate-700 pb-1">
+            <h4 className="text-white font-bold text-xs tracking-wider mb-3 border-b border-slate-700 pb-1">
               {lang === "ta" ? "தொடர்பு & தகவல்" : "Contacts & RTI"}
             </h4>
             <ul className="space-y-2 text-slate-400">
@@ -180,7 +181,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
 
           {/* Column 6: Helplines & Assistance */}
           <div>
-            <h4 className="text-white font-extrabold text-xs uppercase tracking-wider mb-3 border-b border-slate-700 pb-1">
+            <h4 className="text-white font-bold text-xs tracking-wider mb-3 border-b border-slate-700 pb-1">
               {lang === "ta" ? "அவசர உதவி (24x7)" : "Helplines & Help"}
             </h4>
             <ul className="space-y-2 text-slate-400">
@@ -188,7 +189,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
                 <a href="tel:1100" className="text-amber-400 hover:underline font-bold block">
                   CM Helpline: 1100
                 </a>
-                <span className="text-[10px] text-slate-400">{lang === "ta" ? "24x7 பொதுமக்கள் குறைகேட்பு" : "24/7 Citizen Grievance"}</span>
+                <span className="text-xs text-slate-400">{lang === "ta" ? "24x7 பொதுமக்கள் குறைகேட்பு" : "24/7 Citizen Grievance"}</span>
               </li>
               <li>
                 <a href="tel:108" className="text-red-400 hover:underline font-bold block">
@@ -201,7 +202,7 @@ export default function FooterSitemap({ lang }: FooterProps) {
                 </a>
               </li>
               <li>
-                <a href="tel:181" className="text-purple-400 hover:underline font-bold block">
+                <a href="tel:181" className="text-marigold hover:underline font-bold block">
                   Women Helpline: 181
                 </a>
               </li>
@@ -217,18 +218,18 @@ export default function FooterSitemap({ lang }: FooterProps) {
         {/* Bottom Institutional Disclaimer & Legal Policies */}
         <div className="pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-400 text-center md:text-left">
           <div className="space-y-1">
-            <p className="font-extrabold text-white text-sm">
+            <p className="font-bold text-white text-sm">
               {lang === "ta" ? "தமிழ்நாடு அரசு ஒருங்கிணைந்த டிஜிட்டல் போர்டல் 2.0" : "Government of Tamil Nadu Unified Digital Portal 2.0"}
             </p>
-            <p className="text-[11px]">
+            <p className="text-xs">
               Designed and developed in accordance with GIGW 3.0 & WCAG 2.2 AA accessibility guidelines.
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Content owned, maintained, and verified by respective Departments of Government of Tamil Nadu.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-4 text-[11px] text-slate-300">
+          <div className="flex flex-wrap justify-center gap-4 text-xs text-slate-300">
             <Link href="/contact-directory?category=RTI" className="hover:text-white underline-offset-2 hover:underline">
               {lang === "ta" ? "தகவல் அறியும் உரிமை (RTI)" : "Right to Information"}
             </Link>

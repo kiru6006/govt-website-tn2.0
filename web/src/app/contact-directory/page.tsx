@@ -162,7 +162,7 @@ export default function ContactDirectoryPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -174,7 +174,7 @@ export default function ContactDirectoryPage() {
               <h1 className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
                 {lang === "ta" ? "அரசு தொடர்பு கையேடு 2.0" : "Government Contact Directory 2.0"}
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                 845+ {lang === "ta" ? "பதவிகள்" : "Positions"}
               </span>
             </div>
@@ -192,7 +192,7 @@ export default function ContactDirectoryPage() {
               onClick={() => setViewMode("card")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "card"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="Card View"
@@ -205,7 +205,7 @@ export default function ContactDirectoryPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="List View (Table / 2 Col)"
@@ -222,7 +222,7 @@ export default function ContactDirectoryPage() {
             onClick={() => setActiveTab("table")}
             className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
               activeTab === "table"
-                ? "bg-[#004B87] text-white shadow-sm"
+                ? "bg-brand text-white shadow-sm"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
             }`}
           >
@@ -233,7 +233,7 @@ export default function ContactDirectoryPage() {
             onClick={() => setActiveTab("leadership")}
             className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
               activeTab === "leadership"
-                ? "bg-[#004B87] text-white shadow-sm"
+                ? "bg-brand text-white shadow-sm"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
             }`}
           >
@@ -244,7 +244,7 @@ export default function ContactDirectoryPage() {
             onClick={() => setActiveTab("hierarchy")}
             className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
               activeTab === "hierarchy"
-                ? "bg-[#004B87] text-white shadow-sm"
+                ? "bg-brand text-white shadow-sm"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
             }`}
           >
@@ -255,7 +255,7 @@ export default function ContactDirectoryPage() {
             onClick={() => setActiveTab("district")}
             className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 ${
               activeTab === "district"
-                ? "bg-[#004B87] text-white shadow-sm"
+                ? "bg-brand text-white shadow-sm"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
             }`}
           >
@@ -363,46 +363,46 @@ export default function ContactDirectoryPage() {
                 {filteredOfficials.map((off) => (
                   <div
                     key={off.id}
-                    className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-[#004B87] hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
+                    className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-brand hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
                   >
                     <div>
                       <div className="flex justify-between items-start gap-1.5 mb-1.5">
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                        <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                           {off.cadre}
                         </span>
                         {off.verified ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                             <CheckCircle className="w-3 h-3 text-emerald-600" />
                             <span>Verified</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                             <AlertTriangle className="w-3 h-3 text-amber-600" />
                             <span>Pending</span>
                           </span>
                         )}
                       </div>
 
-                      <h3 className="font-bold text-slate-900 group-hover:text-[#004B87] text-sm leading-snug transition-colors">
+                      <h3 className="font-bold text-slate-900 group-hover:text-brand text-sm leading-snug transition-colors">
                         {lang === "ta" ? off.name_ta : off.name_en}
                       </h3>
                       <p className="text-xs font-semibold text-slate-600 mt-0.5">
                         {lang === "ta" ? off.designation_ta : off.designation_en}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-1 truncate">
+                      <p className="text-xs text-slate-500 mt-1 truncate">
                         {lang === "ta" ? off.department_ta : off.department_en} • {lang === "ta" ? off.district_ta : off.district_en}
                       </p>
 
                       <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1 text-xs text-slate-600">
                         <div className="flex items-center gap-1.5 truncate">
                           <Phone className="w-3 h-3 text-slate-400 shrink-0" />
-                          <a href={`tel:${off.phone}`} className="font-mono text-[11px] text-blue-700 hover:underline">
+                          <a href={`tel:${off.phone}`} className="font-mono text-xs text-blue-700 hover:underline">
                             {off.phone}
                           </a>
                         </div>
                         <div className="flex items-center gap-1.5 truncate">
                           <Mail className="w-3 h-3 text-slate-400 shrink-0" />
-                          <a href={`mailto:${off.email}`} className="font-mono text-[11px] text-blue-700 hover:underline truncate">
+                          <a href={`mailto:${off.email}`} className="font-mono text-xs text-blue-700 hover:underline truncate">
                             {off.email}
                           </a>
                         </div>
@@ -410,12 +410,12 @@ export default function ContactDirectoryPage() {
                     </div>
 
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[10px] text-slate-400 font-mono truncate max-w-[150px]">
+                      <span className="text-xs text-slate-400 font-mono truncate max-w-[150px]">
                         {off.go_ref}
                       </span>
                       <button
                         onClick={() => setSelectedOfficial(off)}
-                        className="px-2.5 py-1 text-xs font-bold text-[#004B87] bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors"
+                        className="px-2.5 py-1 text-xs font-bold text-brand bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors"
                       >
                         {lang === "ta" ? "சுயவிவரம்" : "Profile"} →
                       </button>
@@ -447,7 +447,7 @@ export default function ContactDirectoryPage() {
                             <div className="text-slate-500 font-medium">
                               {lang === "ta" ? off.designation_ta : off.designation_en}
                             </div>
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                               {off.cadre}
                             </span>
                           </td>
@@ -455,7 +455,7 @@ export default function ContactDirectoryPage() {
                             <div className="font-medium text-slate-800">
                               {lang === "ta" ? off.department_ta : off.department_en}
                             </div>
-                            <div className="text-[11px] text-slate-500">{off.office}</div>
+                            <div className="text-xs text-slate-500">{off.office}</div>
                           </td>
                           <td className="p-3.5 font-medium text-slate-700">
                             {lang === "ta" ? off.district_ta : off.district_en}
@@ -467,22 +467,22 @@ export default function ContactDirectoryPage() {
                             </div>
                             <div className="flex items-center gap-1.5 text-slate-700">
                               <Mail className="w-3.5 h-3.5 text-slate-400" />
-                              <span className="font-mono text-[11px]">{off.email}</span>
+                              <span className="font-mono text-xs">{off.email}</span>
                             </div>
                           </td>
                           <td className="p-3.5">
                             {off.verified ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                 <CheckCircle className="w-3 h-3 text-emerald-600" />
                                 <span>{lang === "ta" ? "சரிபார்க்கப்பட்டது" : "Verified"}</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
                                 <span>{lang === "ta" ? "நிலுவையில்" : "Pending"}</span>
                               </span>
                             )}
-                            <span className="block text-[10px] text-slate-400 mt-1 font-mono">
+                            <span className="block text-xs text-slate-400 mt-1 font-mono">
                               {off.go_ref.slice(0, 18)}...
                             </span>
                           </td>
@@ -511,7 +511,7 @@ export default function ContactDirectoryPage() {
             <div>
               <div className="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <Crown className="w-5 h-5 text-amber-600" />
                     <span>{lang === "ta" ? "மாண்புமிகு அமைச்சரவை (35)" : "Council of Ministers (Cabinet 2026)"}</span>
                   </h2>
@@ -530,16 +530,16 @@ export default function ContactDirectoryPage() {
                 {ministersData.map((min: any) => (
                   <div
                     key={min.ranking}
-                    className={`bg-white rounded-xl border p-4 shadow-xs flex flex-col justify-between hover:shadow-md transition-all ${
+                    className={`bg-white rounded-xl border p-4 flex flex-col justify-between card-lift ${
                       min.is_cm
-                        ? "border-amber-400 ring-2 ring-amber-100 bg-gradient-to-br from-amber-50/30 to-white md:col-span-2 lg:col-span-3"
-                        : "border-slate-200 hover:border-blue-400"
+                        ? "border-amber-400 ring-2 ring-amber-100 bg-amber-50/50 md:col-span-2 lg:col-span-3"
+                        : "border-slate-200 hover:border-brand"
                     }`}
                   >
                     <div>
                       <div className="flex justify-between items-start gap-2 mb-2">
                         <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                          className={`text-xs font-bold tracking-wider px-2 py-0.5 rounded ${
                             min.is_cm
                               ? "bg-amber-600 text-white"
                               : "bg-slate-100 text-slate-700 border border-slate-200"
@@ -547,17 +547,17 @@ export default function ContactDirectoryPage() {
                         >
                           {min.is_cm ? "Chief Minister" : `Minister #${min.ranking}`}
                         </span>
-                        <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
+                        <span className="text-xs text-emerald-700 font-bold flex items-center gap-1">
                           <CheckCircle className="w-3 h-3" /> Assigned
                         </span>
                       </div>
-                      <h3 className={`font-extrabold text-slate-900 ${min.is_cm ? "text-lg text-[#173B63]" : "text-sm"}`}>
+                      <h3 className={`font-bold text-slate-900 ${min.is_cm ? "text-lg text-brand-deep" : "text-sm"}`}>
                         {lang === "ta" ? min.name_ta : min.name_en}
                       </h3>
-                      <p className="text-xs font-bold text-[#087F8C] mt-0.5">
+                      <p className="text-xs font-bold text-brand mt-0.5">
                         {lang === "ta" ? min.portfolio_title_ta : min.portfolio_title_en}
                       </p>
-                      <p className="text-[11px] text-slate-600 mt-2 bg-slate-50 p-2 rounded border border-slate-100 leading-relaxed">
+                      <p className="text-xs text-slate-600 mt-2 bg-slate-50 p-2 rounded border border-slate-100 leading-relaxed">
                         <strong className="text-slate-800">{lang === "ta" ? "பொறுப்புகள்: " : "Portfolios: "}</strong>
                         {min.portfolios_detail}
                       </p>
@@ -570,7 +570,7 @@ export default function ContactDirectoryPage() {
             {/* Section B: Constitutional & Executive Leadership */}
             <div className="pt-4 border-t border-slate-200">
               <div className="mb-3">
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-slate-800 tracking-wider">
                   {lang === "ta" ? "அரசியலமைப்பு & தலைமை நிர்வாக அலுவலர்கள்" : "Constitutional & Executive Leadership"}
                 </h3>
               </div>
@@ -583,20 +583,20 @@ export default function ContactDirectoryPage() {
                   >
                     <div>
                       <div className="flex justify-between items-start gap-2 mb-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
+                        <span className="text-xs font-bold tracking-wider bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
                           {off.category || "Executive"}
                         </span>
-                        <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
+                        <span className="text-xs text-emerald-700 font-bold flex items-center gap-1">
                           <CheckCircle className="w-3 h-3" /> Verified
                         </span>
                       </div>
-                      <h4 className="font-extrabold text-slate-900 text-sm">
+                      <h4 className="font-bold text-slate-900 text-sm">
                         {lang === "ta" ? off.name_ta : off.name_en}
                       </h4>
                       <p className="text-xs font-semibold text-blue-900 mt-0.5">
                         {lang === "ta" ? off.designation_ta : off.designation_en}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-1">{off.office}</p>
+                      <p className="text-xs text-slate-500 mt-1">{off.office}</p>
                     </div>
 
                     <div className="pt-3 mt-3 border-t border-slate-100 flex flex-col gap-1 text-xs text-slate-700">
@@ -606,7 +606,7 @@ export default function ContactDirectoryPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Mail className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="font-mono text-[11px]">{off.email}</span>
+                        <span className="font-mono text-xs">{off.email}</span>
                       </div>
                     </div>
                   </div>
@@ -633,38 +633,38 @@ export default function ContactDirectoryPage() {
             <div className="space-y-4 text-xs font-sans">
               <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-blue-700 tracking-wider">Level 1: Chief Executive</span>
-                  <div className="text-sm font-extrabold text-slate-900">Chief Minister Secretariat (மாண்புமிகு முதலமைச்சர் செயலகம்)</div>
+                  <span className="text-xs font-bold uppercase text-blue-700 tracking-wider">Level 1: Chief Executive</span>
+                  <div className="text-sm font-bold text-slate-900">Chief Minister Secretariat (மாண்புமிகு முதலமைச்சர் செயலகம்)</div>
                   <div className="text-slate-600">Reports to: The Governor of Tamil Nadu</div>
                 </div>
-                <span className="bg-blue-700 text-white text-[10px] font-bold px-2 py-1 rounded">Apex Authority</span>
+                <span className="bg-blue-700 text-white text-xs font-bold px-2 py-1 rounded">Apex Authority</span>
               </div>
 
               <div className="pl-6 border-l-2 border-blue-300 space-y-4">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Level 2: Head of Civil Services</span>
-                    <div className="text-sm font-extrabold text-slate-900">Chief Secretary to Government (தலைமைச் செயலாளர்)</div>
+                    <span className="text-xs font-bold uppercase text-slate-500 tracking-wider">Level 2: Head of Civil Services</span>
+                    <div className="text-sm font-bold text-slate-900">Chief Secretary to Government (தலைமைச் செயலாளர்)</div>
                     <div className="text-slate-600">Secretary to Council of Ministers | Public & IAS Cadre Control</div>
                   </div>
-                  <span className="bg-slate-800 text-white text-[10px] font-bold px-2 py-1 rounded">Secretariat</span>
+                  <span className="bg-slate-800 text-white text-xs font-bold px-2 py-1 rounded">Secretariat</span>
                 </div>
 
                 <div className="pl-6 border-l-2 border-slate-300 space-y-3">
                   <div className="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
                     <div>
                       <div className="font-bold text-slate-900">Additional Chief Secretary, Revenue & Disaster Management</div>
-                      <div className="text-[11px] text-slate-500">Administers: 38 District Collectorates, 312 Taluks, Survey & Land Records</div>
+                      <div className="text-xs text-slate-500">Administers: 38 District Collectorates, 312 Taluks, Survey & Land Records</div>
                     </div>
-                    <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-[10px]">Active Verified</span>
+                    <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-xs">Active Verified</span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
                     <div>
                       <div className="font-bold text-slate-900">Principal Secretary, Information Technology & Digital Services</div>
-                      <div className="text-[11px] text-slate-500">Administers: TNeGA, ELCOT, Tamil Virtual Academy</div>
+                      <div className="text-xs text-slate-500">Administers: TNeGA, ELCOT, Tamil Virtual Academy</div>
                     </div>
-                    <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-[10px]">Active Verified</span>
+                    <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded text-xs">Active Verified</span>
                   </div>
                 </div>
               </div>
@@ -678,11 +678,11 @@ export default function ContactDirectoryPage() {
             {districts.map((d, idx) => (
               <div key={d} className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-mono text-slate-400">DIST-{(idx + 1).toString().padStart(2, "0")}</span>
-                  <h4 className="font-extrabold text-slate-900 text-sm mt-0.5">{d}</h4>
-                  <p className="text-[11px] text-slate-500">District Collectorate</p>
+                  <span className="text-xs font-mono text-slate-400">DIST-{(idx + 1).toString().padStart(2, "0")}</span>
+                  <h4 className="font-bold text-slate-900 text-sm mt-0.5">{d}</h4>
+                  <p className="text-xs text-slate-500">District Collectorate</p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="text-blue-700 font-bold">Collector & DM</span>
                   <span className="text-emerald-700 font-semibold">Active</span>
                 </div>
@@ -696,7 +696,7 @@ export default function ContactDirectoryPage() {
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col gap-6">
             <div className="border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <span className="bg-purple-100 text-purple-800 text-[10px] font-black px-2 py-0.5 rounded uppercase">
+                <span className="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5 rounded uppercase">
                   Service Rule 14
                 </span>
                 <h2 className="text-base font-bold text-slate-900">
@@ -721,7 +721,7 @@ export default function ContactDirectoryPage() {
                   <p>Previous Position: <span className="line-through">{transferState.currentPos}</span> (Marked Vacant)</p>
                   <p>New Position: <strong>{transferState.targetPos}</strong> (Active Current)</p>
                   <p>Effective Date: {transferState.effectiveDate} | Order: {transferState.goRef}</p>
-                  <p className="font-mono text-[11px] text-emerald-800">Statutory Audit Token: {transferState.auditToken}</p>
+                  <p className="font-mono text-xs text-emerald-800">Statutory Audit Token: {transferState.auditToken}</p>
                 </div>
                 <button
                   onClick={() => setTransferState((prev) => ({ ...prev, submitted: false }))}
@@ -793,7 +793,7 @@ export default function ContactDirectoryPage() {
                 </div>
 
                 <div className="md:col-span-2 flex justify-between items-center pt-2">
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-xs text-slate-500">
                     * Invariant Rule: Primary assignment overlap is blocked automatically.
                   </span>
                   <button
@@ -830,11 +830,11 @@ export default function ContactDirectoryPage() {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded text-[10px]">
+                      <span className="font-mono font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded text-xs">
                         {item.id}
                       </span>
                       <span
-                        className={`font-semibold px-2 py-0.5 rounded text-[10px] ${
+                        className={`font-semibold px-2 py-0.5 rounded text-xs ${
                           item.status === "APPROVED"
                             ? "bg-emerald-100 text-emerald-800"
                             : item.status === "DISPUTED"
@@ -849,10 +849,10 @@ export default function ContactDirectoryPage() {
                     <div className="text-slate-700">
                       Proposed Officer: <strong>{item.proposed_officer}</strong> | Effective: {item.effective_date}
                     </div>
-                    <div className="font-mono text-slate-500 text-[11px]">
+                    <div className="font-mono text-slate-500 text-xs">
                       G.O. Reference: {item.transfer_go_ref} | Submitted by: {item.maker}
                     </div>
-                    <div className="text-emerald-700 font-semibold text-[11px] flex items-center gap-1">
+                    <div className="text-emerald-700 font-semibold text-xs flex items-center gap-1">
                       <CheckCircle className="w-3 h-3" /> {item.conflict_check}
                     </div>
                   </div>
@@ -906,39 +906,39 @@ export default function ContactDirectoryPage() {
             {/* Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Sanctioned Posts</span>
-                <p className="text-2xl font-black text-slate-900 mt-1">45</p>
-                <span className="text-[10px] text-blue-700 font-semibold">100% Catalogued</span>
+                <span className="text-xs font-bold text-slate-400 uppercase">Sanctioned Posts</span>
+                <p className="text-2xl font-bold text-slate-900 mt-1">45</p>
+                <span className="text-xs text-blue-700 font-semibold">100% Catalogued</span>
               </div>
 
               <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Verified Active</span>
-                <p className="text-2xl font-black text-emerald-700 mt-1">38</p>
-                <span className="text-[10px] text-emerald-600 font-semibold">Dual-Approved</span>
+                <span className="text-xs font-bold text-slate-400 uppercase">Verified Active</span>
+                <p className="text-2xl font-bold text-emerald-700 mt-1">38</p>
+                <span className="text-xs text-emerald-600 font-semibold">Dual-Approved</span>
               </div>
 
               <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Vacant Positions</span>
-                <p className="text-2xl font-black text-amber-700 mt-1">7</p>
-                <span className="text-[10px] text-amber-600 font-semibold">Acting Charge Active</span>
+                <span className="text-xs font-bold text-slate-400 uppercase">Vacant Positions</span>
+                <p className="text-2xl font-bold text-amber-700 mt-1">7</p>
+                <span className="text-xs text-amber-600 font-semibold">Acting Charge Active</span>
               </div>
 
               <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Conflicts Detected</span>
-                <p className="text-2xl font-black text-emerald-700 mt-1">0</p>
-                <span className="text-[10px] text-emerald-600 font-semibold">Zero Dual-Primary</span>
+                <span className="text-xs font-bold text-slate-400 uppercase">Conflicts Detected</span>
+                <p className="text-2xl font-bold text-emerald-700 mt-1">0</p>
+                <span className="text-xs text-emerald-600 font-semibold">Zero Dual-Primary</span>
               </div>
 
               <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Missing Contacts</span>
-                <p className="text-2xl font-black text-slate-700 mt-1">0</p>
-                <span className="text-[10px] text-slate-500 font-semibold">Full Phone & Email</span>
+                <span className="text-xs font-bold text-slate-400 uppercase">Missing Contacts</span>
+                <p className="text-2xl font-bold text-slate-700 mt-1">0</p>
+                <span className="text-xs text-slate-500 font-semibold">Full Phone & Email</span>
               </div>
 
               <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Audit Retention</span>
-                <p className="text-2xl font-black text-blue-700 mt-1">100%</p>
-                <span className="text-[10px] text-blue-600 font-semibold">Immutable Logs</span>
+                <span className="text-xs font-bold text-slate-400 uppercase">Audit Retention</span>
+                <p className="text-2xl font-bold text-blue-700 mt-1">100%</p>
+                <span className="text-xs text-blue-600 font-semibold">Immutable Logs</span>
               </div>
             </div>
 
@@ -951,18 +951,18 @@ export default function ContactDirectoryPage() {
                 <div className="flex justify-between items-center p-3 rounded-lg bg-slate-50 border border-slate-200">
                   <div>
                     <span className="font-bold text-slate-800">Public (Special.A) Department Gazette Registry</span>
-                    <p className="text-[11px] text-slate-500 font-mono">https://www.tn.gov.in/stationery_printing/gazette</p>
+                    <p className="text-xs text-slate-500 font-mono">https://www.tn.gov.in/stationery_printing/gazette</p>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
                     VERIFIED (2026-02-15)
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-3 rounded-lg bg-slate-50 border border-slate-200">
                   <div>
                     <span className="font-bold text-slate-800">TNeGA Contact Directory Web Gateway</span>
-                    <p className="text-[11px] text-slate-500 font-mono">https://www.tn.gov.in/contact_directory.php</p>
+                    <p className="text-xs text-slate-500 font-mono">https://www.tn.gov.in/contact_directory.php</p>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
                     VERIFIED (2026-03-01)
                   </span>
                 </div>
@@ -973,8 +973,8 @@ export default function ContactDirectoryPage() {
 
         {/* Official Profile Drawer / Modal */}
         {selectedOfficial && (
-          <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4 m-fade">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-300 relative flex flex-col gap-4 m-panel">
               <button
                 onClick={() => setSelectedOfficial(null)}
                 className="absolute right-4 top-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg"
@@ -983,10 +983,10 @@ export default function ContactDirectoryPage() {
               </button>
 
               <div className="border-b border-slate-100 pb-3">
-                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                   {selectedOfficial.cadre}
                 </span>
-                <h3 className="text-lg font-extrabold text-slate-900 mt-1">
+                <h3 className="text-lg font-bold text-slate-900 mt-1">
                   {lang === "ta" ? selectedOfficial.name_ta : selectedOfficial.name_en}
                 </h3>
                 <p className="text-xs font-semibold text-slate-600">
@@ -996,36 +996,36 @@ export default function ContactDirectoryPage() {
 
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400">Department & Office</span>
+                  <span className="text-xs uppercase font-bold text-slate-400">Department & Office</span>
                   <p className="font-semibold text-slate-800">{selectedOfficial.department_en}</p>
                   <p className="text-slate-500">{selectedOfficial.office}</p>
                 </div>
 
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400">District Jurisdiction</span>
+                  <span className="text-xs uppercase font-bold text-slate-400">District Jurisdiction</span>
                   <p className="font-semibold text-slate-800">{selectedOfficial.district_en}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <span className="text-[10px] text-slate-400 font-bold block">Official Phone</span>
+                    <span className="text-xs text-slate-400 font-bold block">Official Phone</span>
                     <span className="font-semibold text-slate-900">{selectedOfficial.phone}</span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <span className="text-[10px] text-slate-400 font-bold block">Official Email</span>
-                    <span className="font-semibold text-slate-900 font-mono text-[11px] truncate block">{selectedOfficial.email}</span>
+                    <span className="text-xs text-slate-400 font-bold block">Official Email</span>
+                    <span className="font-semibold text-slate-900 font-mono text-xs truncate block">{selectedOfficial.email}</span>
                   </div>
                 </div>
 
                 <div className="pt-2">
-                  <span className="text-[10px] uppercase font-bold text-slate-400">Statutory Appointment G.O.</span>
+                  <span className="text-xs uppercase font-bold text-slate-400">Statutory Appointment G.O.</span>
                   <p className="font-mono text-xs text-blue-800 bg-blue-50 p-2 rounded border border-blue-100 mt-1">
                     {selectedOfficial.go_ref}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
+              <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
                 <span className="flex items-center gap-1 text-emerald-700 font-bold">
                   <CheckCircle className="w-3.5 h-3.5" /> GIGW 3.0 Verified
                 </span>

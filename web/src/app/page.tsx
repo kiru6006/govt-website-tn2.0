@@ -34,10 +34,10 @@ import {
   List,
 } from "lucide-react";
 
-import GovernmentUtilityBar from "@/components/navigation/GovernmentUtilityBar";
 import GovernmentHeader from "@/components/navigation/GovernmentHeader";
 import QuickAccessBar from "@/components/navigation/QuickAccessBar";
 import FooterSitemap from "@/components/navigation/FooterSitemap";
+import StandardHeaderControls from "@/components/navigation/StandardHeaderControls";
 
 import {
   MOST_USED_SERVICES,
@@ -71,8 +71,6 @@ export default function Home() {
   const [lang, setLang] = useState<"ta" | "en">("en");
   const [workspace, setWorkspace] = useState<"public" | "official">("public");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [highContrast, setHighContrast] = useState(false);
-  const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
   const [searchQuery, setSearchQuery] = useState("");
   const [inlineCategoryTab, setInlineCategoryTab] = useState("cat-cert");
   const [popularServicesView, setPopularServicesView] = useState<"card" | "list">("card");
@@ -292,33 +290,71 @@ export default function Home() {
     INLINE_SERVICE_CATEGORIES.find((c) => c.id === inlineCategoryTab) ||
     INLINE_SERVICE_CATEGORIES[0];
 
-  const fontSizeClass =
-    fontSize === "sm" ? "text-[13px]" : fontSize === "lg" ? "text-[17px]" : "text-[15px]";
-
   return (
-    <div
-      className={`min-h-screen flex flex-col font-sans transition-colors ${fontSizeClass} ${
-        highContrast ? "bg-black text-[#ffff00]" : "bg-slate-50 text-slate-800"
-      }`}
-    >
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col font-sans transition-colors bg-paper text-ink">
       {/* =========================================================================
-          SECTION 1 & 2: GOVERNMENT UTILITY HEADER, IDENTITY & NAVIGATION
+          SECTION 1 & 2: STANDARD UNIFIED TOP BAR + COMPACT PORTAL SUB-NAV
           ========================================================================= */}
-      <header className="sticky top-0 z-40 bg-white shadow-xs">
-        {/* 1. Government Utility Header */}
-        <GovernmentUtilityBar
-          lang={lang}
-          setLang={setLang}
-          highContrast={highContrast}
-          setHighContrast={setHighContrast}
-          fontSize={fontSize}
-          setFontSize={setFontSize}
-        />
+      <header className="sticky top-0 md:static shrink-0 relative z-40 bg-white">
+        {/* 1. Standard Top Header Bar (Matches AppShell across entire website) */}
+        <div className="border-b border-slate-200 bg-white text-ink flex items-center justify-between px-3 md:px-4 py-2 select-none gap-2">
+          <div className="flex items-center gap-2 md:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !sidebarCollapsed;
+                setSidebarCollapsed(next);
+                localStorage.setItem("tngov_sidebar_collapsed", String(next));
+              }}
+              title={`Toggle sidebar (Ctrl+B) - Currently ${sidebarCollapsed ? "Collapsed" : "Expanded"}`}
+              aria-label={`Toggle left sidebar - currently ${sidebarCollapsed ? "collapsed" : "expanded"}`}
+              className="hidden md:inline-flex icon-btn shrink-0"
+            >
+              {sidebarCollapsed ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <ChevronLeft className="w-4 h-4" />
+              )}
+            </button>
 
-        {/* 2. Government Identity & Primary Navigation with Quick Access & Menus */}
+            <Link
+              href="/"
+              className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand rounded min-w-0"
+            >
+              <div className="emblem-plate w-8 h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+                <img
+                  src={`${process.env.NODE_ENV === "production" ? (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0") : ""}/tn-emblem.png`}
+                  alt="TN Emblem"
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    e.currentTarget.src = "/tn-emblem.png";
+                  }}
+                />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-bold text-xs md:text-sm text-brand leading-tight truncate">
+                  {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
+                </span>
+                <span className="text-xs text-slate-500 hidden sm:inline leading-tight truncate">
+                  {lang === "ta"
+                    ? "டிஜிட்டல் பொது சேவை தளம் 2.0"
+                    : "Digital Portal 2.0 | GIGW 3.0 Verified"}
+                </span>
+              </div>
+            </Link>
+          </div>
+
+          <StandardHeaderControls
+            workspace={workspace}
+            onWorkspaceChange={setWorkspace}
+            lang={lang}
+            onLanguageChange={setLang}
+          />
+        </div>
+
+        {/* 2. Compact Secondary Strip: Quick Access & Sections/Contacts/Departments Menus */}
         <GovernmentHeader
           lang={lang}
-          highContrast={highContrast}
           onSearch={(q) => handleSearch(q)}
           isHomepage={true}
         />
@@ -329,33 +365,29 @@ export default function Home() {
         </div>
       </header>
 
-      {/* 2-COLUMN APPLICATION SHELL: COMPACT LEFT SIDEBAR + MAIN CONTENT AREA (P0 Architecture) */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* DESKTOP COMPACT LEFT SIDEBAR */}
+      {/* 2-COLUMN APPLICATION SHELL: FIXED LEFT SIDEBAR + INDEPENDENTLY SCROLLABLE MAIN CONTENT */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* DESKTOP FIXED LEFT SIDEBAR */}
         <aside
           aria-label="Main Navigation"
-          className={`hidden md:flex flex-col flex-shrink-0 transition-all duration-200 border-r select-none ${
+          className={`hidden md:flex flex-col flex-shrink-0 h-full min-h-0 overflow-hidden transition-all duration-200 border-r border-slate-200 bg-white text-slate-700 select-none ${
             sidebarCollapsed ? "w-[64px]" : "w-[220px]"
-          } ${
-            highContrast
-              ? "bg-black border-yellow-400 text-yellow-300"
-              : "bg-white border-slate-200 text-slate-700"
           }`}
         >
           {/* Workspace Indicator & Collapse Toggle */}
           <div
-            className={`px-3 py-2 border-b border-slate-100 flex items-center ${
+            className={`shrink-0 px-3 py-2 border-b border-slate-100 flex items-center ${
               sidebarCollapsed ? "justify-center" : "justify-between"
             }`}
           >
             {!sidebarCollapsed ? (
               <div className="flex items-center gap-2">
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    workspace === "official" ? "bg-amber-500" : "bg-emerald-500"
+                  className={`w-2 h-2 rounded-[2px] ${
+                    workspace === "official" ? "bg-marigold" : "bg-emerald-500"
                   }`}
                 />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-bold tracking-wider text-slate-500">
                   {workspace === "official"
                     ? lang === "ta"
                       ? "அரசு பணியகம்"
@@ -367,8 +399,8 @@ export default function Home() {
               </div>
             ) : (
               <span
-                className={`w-2 h-2 rounded-full ${
-                  workspace === "official" ? "bg-amber-500" : "bg-emerald-500"
+                className={`w-2 h-2 rounded-[2px] ${
+                  workspace === "official" ? "bg-marigold" : "bg-emerald-500"
                 }`}
                 title={workspace === "official" ? "Official" : "Citizen"}
               />
@@ -377,7 +409,7 @@ export default function Home() {
               type="button"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               title={`Toggle sidebar (Ctrl+B) - Currently ${sidebarCollapsed ? "Collapsed" : "Expanded"}`}
-              className="p-1 rounded hover:bg-slate-100 text-slate-500 transition-colors"
+              className="p-1 rounded-md border border-transparent hover:border-slate-200 hover:bg-slate-50 text-slate-500 transition-colors"
               aria-label="Toggle Left Sidebar"
             >
               {sidebarCollapsed ? (
@@ -389,30 +421,25 @@ export default function Home() {
           </div>
 
           {/* Navigation Links with Section Mapping */}
-          <nav className="flex-1 overflow-y-auto py-2 px-1.5 space-y-1">
+          <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-2 px-1.5 space-y-1 sidebar-scroll">
             {activeSidebarNav.map((item: any) => {
               const Icon = item.icon;
               return (
                 <div key={item.href} className="space-y-0.5">
                   <Link
                     href={item.href}
+                    aria-current={item.active ? "page" : undefined}
                     title={sidebarCollapsed ? (lang === "ta" ? item.label_ta : item.label_en) : undefined}
-                    className={`flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors group ${
+                    className={`side-item flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors group ${
                       item.active
-                        ? highContrast
-                          ? "bg-yellow-400 text-black font-bold"
-                          : "bg-blue-50 text-[#004B87] font-semibold border-l-4 border-[#004B87]"
-                        : highContrast
-                        ? "hover:bg-slate-900 text-yellow-200"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        ? "bg-brand-50 text-brand font-semibold"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-ink"
                     } ${sidebarCollapsed ? "justify-center" : "gap-2.5"}`}
                   >
                     <Icon
                       className={`w-4 h-4 flex-shrink-0 ${
                         item.active
-                          ? highContrast
-                            ? "text-black"
-                            : "text-[#004B87]"
+                          ? "text-brand"
                           : "text-slate-400 group-hover:text-slate-600"
                       }`}
                     />
@@ -423,10 +450,10 @@ export default function Home() {
                     )}
                     {!sidebarCollapsed && item.badge && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded font-bold ${
+                        className={`text-xs px-1.5 py-0.5 rounded font-bold ${
                           item.active
-                            ? "bg-[#004B87] text-white"
-                            : "bg-slate-200 text-slate-700"
+                            ? "bg-brand text-white"
+                            : "bg-slate-100 text-slate-700"
                         }`}
                       >
                         {item.badge}
@@ -441,7 +468,7 @@ export default function Home() {
                         <a
                           key={sIdx}
                           href={sub.href}
-                          className="block px-2 py-0.5 text-[11px] text-slate-500 hover:text-[#004B87] hover:bg-slate-50 rounded transition-colors truncate"
+                          className="block px-2 py-0.5 text-xs text-slate-500 hover:text-brand hover:bg-slate-50 rounded transition-colors truncate"
                         >
                           › {lang === "ta" ? sub.label_ta : sub.label_en}
                         </a>
@@ -455,49 +482,106 @@ export default function Home() {
         </aside>
 
         {/* Main Content Landmark for Screen Readers and Skip-Links */}
-        <main id="main-content" className="flex-1 min-w-0 overflow-y-auto focus:outline-none">
+        <main id="main-content" className="flex-1 min-w-0 min-h-0 md:overflow-y-auto scroll-smooth focus:outline-none">
           {/* =========================================================================
-              SECTION 3: CITIZEN SEARCH HERO (Compact & Single Prominent Search)
+              SECTION 3: CITIZEN SEARCH HERO (Flat Kolam Architectural Hero)
               ========================================================================= */}
           <section
             id="hero-search"
+            data-enter=""
             aria-label="Citizen Search Hero"
-            className="relative bg-gradient-to-b from-[#173B63] to-[#0f2844] text-white py-6 md:py-8 px-4 sm:px-6 shadow-inner scroll-mt-20"
+            className="surface-dark relative bg-brand-ink text-white py-8 md:py-10 px-4 sm:px-6 border-b border-slate-800 overflow-hidden scroll-mt-20"
           >
-            <div className="max-w-4xl mx-auto text-center space-y-4">
-              {/* Workspace Switcher Pill */}
-              <div className="inline-flex items-center gap-1 bg-white/10 p-1 rounded-full border border-white/20 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setWorkspace("public")}
-                  className={`px-3 py-1 rounded-full font-semibold transition-colors ${
-                    workspace === "public"
-                      ? "bg-white text-[#173B63] shadow-xs"
-                      : "text-slate-200 hover:text-white"
-                  }`}
-                >
-                  {lang === "ta" ? "பொதுமக்கள் தளம்" : "Citizen Portal"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWorkspace("official")}
-                  className={`px-3 py-1 rounded-full font-semibold transition-colors ${
-                    workspace === "official"
-                      ? "bg-amber-400 text-slate-900 shadow-xs"
-                      : "text-slate-200 hover:text-white"
-                  }`}
-                >
-                  {lang === "ta" ? "அரசு பணியகம்" : "Official Workspace"}
-                </button>
-              </div>
+            {/* Flat Kolam dot field */}
+            <div
+              className="absolute inset-0 kolam-dots opacity-35 pointer-events-none"
+              aria-hidden="true"
+            />
 
-              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+            {/* Animated Kolam geometric line-art (draws once on load, rests under reduced-motion) */}
+            <svg
+              viewBox="0 0 360 360"
+              fill="none"
+              aria-hidden="true"
+              className="kolam-art pointer-events-none select-none hidden md:block absolute -right-10 top-1/2 -translate-y-1/2 w-[360px] h-[360px] opacity-40"
+            >
+              <rect
+                x="60"
+                y="60"
+                width="240"
+                height="240"
+                rx="24"
+                stroke="#5e86f0"
+                strokeWidth="1.5"
+                className="k-line"
+                style={{ "--len": 960, "--i": 0 } as React.CSSProperties}
+              />
+              <rect
+                x="60"
+                y="60"
+                width="240"
+                height="240"
+                rx="24"
+                transform="rotate(45 180 180)"
+                stroke="#f5b301"
+                strokeWidth="1.5"
+                className="k-line"
+                style={{ "--len": 960, "--i": 1 } as React.CSSProperties}
+              />
+              <circle
+                cx="180"
+                cy="180"
+                r="84"
+                stroke="#8eabfa"
+                strokeWidth="1.5"
+                className="k-line"
+                style={{ "--len": 530, "--i": 2 } as React.CSSProperties}
+              />
+              <path
+                d="M180 42 C220 110, 250 140, 318 180 C250 220, 220 250, 180 318 C140 250, 110 220, 42 180 C110 140, 140 110, 180 42 Z"
+                stroke="#5e86f0"
+                strokeWidth="1.5"
+                className="k-line"
+                style={{ "--len": 900, "--i": 3 } as React.CSSProperties}
+              />
+              {[
+                [180, 96],
+                [264, 180],
+                [180, 264],
+                [96, 180],
+                [180, 180],
+                [120, 120],
+                [240, 120],
+                [240, 240],
+                [120, 240],
+              ].map(([cx, cy], idx) => (
+                <circle
+                  key={idx}
+                  cx={cx}
+                  cy={cy}
+                  r={idx === 4 ? 5 : 3.5}
+                  fill={idx % 2 === 0 ? "#f5b301" : "#8eabfa"}
+                  className="k-dot"
+                  style={{ "--i": idx } as React.CSSProperties}
+                />
+              ))}
+            </svg>
+
+            <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4">
+              <h2
+                data-enter-title=""
+                className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight"
+              >
                 {lang === "ta"
                   ? "அனைத்து அரசு சேவைகளும். ஒரே இடத்தில்."
                   : "All Government Services. One Place."}
               </h2>
 
-              <p className="text-slate-300 text-xs sm:text-sm max-w-2xl mx-auto">
+              <p
+                data-enter-item=""
+                style={{ "--i": 1 } as React.CSSProperties}
+                className="text-slate-300 text-xs sm:text-sm max-w-2xl mx-auto"
+              >
                 {lang === "ta"
                   ? "சான்றிதழ்கள், நில ஆவணங்கள், அரசு நலத்திட்டங்கள், அரசாணைகள் மற்றும் 38 மாவட்டங்களின் சேவைகளை உடனடியாகப் பெறுங்கள்."
                   : "Search or browse statutory certificates, land records, welfare benefits, Government Orders, and verified public administration contacts."}
@@ -505,6 +589,8 @@ export default function Home() {
 
               {/* Single Prominent Global Search Bar */}
               <form
+                data-enter-item=""
+                style={{ "--i": 2 } as React.CSSProperties}
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSearch(searchQuery);
@@ -525,129 +611,170 @@ export default function Home() {
                       ? "உதாரணம்: வருமானச் சான்றிதழ், பட்டா மாறுதல், மகளிர் உரிமைத் தொகை..."
                       : "e.g., Income Certificate, Patta Transfer, Pudhumai Penn, Collector..."
                   }
-                  className="w-full pl-12 pr-28 py-3 text-slate-900 bg-white rounded-xl shadow-xl text-xs sm:text-sm focus:outline-none focus:ring-4 focus:ring-amber-400/50"
+                  className="surface-card w-full pl-11 pr-36 py-3 text-ink bg-white rounded-xl border border-white/20 text-xs sm:text-sm focus:outline-none"
                 />
-                <Search className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+                <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-[#087F8C] hover:bg-[#06626c] text-white font-bold text-xs rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  className="btn btn--primary btn--sm absolute right-1.5 top-1.5 bottom-1.5"
                 >
                   {lang === "ta" ? "தேடுக" : "Search"}
                 </button>
               </form>
 
-            {/* Suggested Searches & Quick All Services Link */}
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs">
-              <span className="text-slate-300 font-semibold">
-                {lang === "ta" ? "பிரபலமான தேடல்கள்:" : "Popular Searches:"}
-              </span>
-              {[
-                { en: "Community Certificate", ta: "சாதிச் சான்றிதழ்" },
-                { en: "Patta Transfer", ta: "பட்டா மாறுதல்" },
-                { en: "Magalir Urimai", ta: "மகளிர் உரிமைத் தொகை" },
-                { en: "Government Orders", ta: "அரசாணைகள்" },
-                { en: "CM Helpline", ta: "முதல்வர் உதவி மையம் 1100" },
-              ].map((item, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    const term = lang === "ta" ? item.ta : item.en;
-                    setSearchQuery(term);
-                    handleSearch(term);
-                  }}
-                  className="bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md text-xs transition-colors border border-white/10"
-                >
-                  {lang === "ta" ? item.ta : item.en}
-                </button>
-              ))}
-
-              <Link
-                href="/services"
-                className="font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 ml-2"
-              >
-                {lang === "ta" ? "அனைத்து சேவைகள் →" : "All Services →"}
-              </Link>
-            </div>
-
-            {/* AI Grounded Result Card */}
-            {aiResult && (
+              {/* Suggested Searches & Quick All Services Link */}
               <div
-                role="region"
-                aria-label="Citizen Search Results"
-                className="max-w-2xl mx-auto text-left bg-white text-slate-900 rounded-xl p-5 shadow-2xl border-2 border-emerald-400 animate-in fade-in duration-200"
+                data-enter-item=""
+                style={{ "--i": 3 } as React.CSSProperties}
+                className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
-                  <div className="flex items-center gap-2 text-emerald-800 font-extrabold text-sm">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    <span>{aiResult.title}</span>
-                  </div>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                    {aiResult.guardrail}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-700 leading-relaxed mb-3">{aiResult.answer}</p>
-                {aiResult.eligibility && (
-                  <p className="text-[11px] text-slate-600 mb-1">
-                    <strong>{lang === "ta" ? "தகுதி:" : "Eligibility:"}</strong> {aiResult.eligibility}
-                  </p>
-                )}
-                {aiResult.docs && (
-                  <p className="text-[11px] text-slate-600 mb-2">
-                    <strong>{lang === "ta" ? "தேவையான ஆவணங்கள்:" : "Required Documents:"}</strong> {aiResult.docs}
-                  </p>
-                )}
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-slate-500 font-mono">
-                    Source: {aiResult.citation}
-                  </span>
-                  <Link
-                    href={aiResult.url}
-                    className="inline-flex items-center gap-1 font-bold text-[#173B63] hover:text-[#087F8C]"
+                <span className="text-slate-300 font-semibold">
+                  {lang === "ta" ? "பிரபலமான தேடல்கள்:" : "Popular Searches:"}
+                </span>
+                {[
+                  { en: "Community Certificate", ta: "சாதிச் சான்றிதழ்" },
+                  { en: "Patta Transfer", ta: "பட்டா மாறுதல்" },
+                  { en: "Magalir Urimai", ta: "மகளிர் உரிமைத் தொகை" },
+                  { en: "Government Orders", ta: "அரசாணைகள்" },
+                  { en: "CM Helpline", ta: "முதல்வர் உதவி மையம் 1100" },
+                ].map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      const term = lang === "ta" ? item.ta : item.en;
+                      setSearchQuery(term);
+                      handleSearch(term);
+                    }}
+                    className="chip chip--dark"
                   >
-                    <span>{lang === "ta" ? "விண்ணப்பிக்கவும்" : "Proceed to Service"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+                    {lang === "ta" ? item.ta : item.en}
+                  </button>
+                ))}
 
-        {/* Quick In-Page Section Jump Navigation Strip */}
-        <nav
-          aria-label="Homepage Sections Quick Navigation"
-          className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 py-2 px-3 sm:px-6 shadow-2xs"
-        >
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 overflow-x-auto">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0 hidden sm:inline">
-              {lang === "ta" ? "பிரிவுகளுக்கு செல்ல:" : "Jump to Section:"}
-            </span>
-            <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
-              {[
-                { id: "popular-services", label_en: "Popular Services", label_ta: "விரைவு சேவைகள்" },
-                { id: "services-by-category", label_en: "14 Domains", label_ta: "சேவைப் பிரிவுகள்" },
-                { id: "service-action-panel", label_en: "Action Panel", label_ta: "நேரடி சேவைகள்" },
-                { id: "life-situations", label_en: "Life Stages", label_ta: "வாழ்க்கை சூழல்" },
-                { id: "welfare-schemes", label_en: "Schemes", label_ta: "நலத்திட்டங்கள்" },
-                { id: "governance-admin", label_en: "Governance", label_ta: "அரசு கட்டமைப்பு" },
-                { id: "contact-directory-preview", label_en: "Contacts", label_ta: "தொடர்பு கையேடு" },
-                { id: "districts-departments", label_en: "38 Districts", label_ta: "மாவட்டங்கள்" },
-                { id: "orders-notices", label_en: "G.O.s & Notices", label_ta: "அரசாணைகள்" },
-                { id: "egov-portals", label_en: "e-Gov", label_ta: "மின்-ஆளுமை" },
-                { id: "emergency-help", label_en: "24x7 Helplines", label_ta: "அவசர உதவி" },
-              ].map((sec) => (
-                <a
-                  key={sec.id}
-                  href={`#${sec.id}`}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-[#173B63] hover:text-white border border-slate-200 whitespace-nowrap transition-colors shrink-0"
+                <Link
+                  href="/services"
+                  className="font-bold text-marigold hover:text-white inline-flex items-center gap-1 ml-2"
                 >
-                  {lang === "ta" ? sec.label_ta : sec.label_en}
-                </a>
-              ))}
+                  <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              {/* Compact Flat Portal Fact Strip */}
+              <div
+                data-enter-item=""
+                style={{ "--i": 4 } as React.CSSProperties}
+                className="pt-4 mt-2 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left max-w-3xl mx-auto"
+              >
+                {[
+                  {
+                    stat: "64+",
+                    label: lang === "ta" ? "குடிமக்கள் சேவைகள்" : "Citizen Services",
+                  },
+                  {
+                    stat: "42",
+                    label: lang === "ta" ? "அரசுத் துறைகள்" : "Secretariat Depts",
+                  },
+                  {
+                    stat: "38",
+                    label: lang === "ta" ? "மாவட்ட ஆட்சியரகங்கள்" : "District Collectorates",
+                  },
+                  {
+                    stat: "845+",
+                    label: lang === "ta" ? "சரிபார்க்கப்பட்ட தொடர்புகள்" : "Verified Officials",
+                  },
+                ].map((fact, idx) => (
+                  <div
+                    key={idx}
+                    className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 flex items-baseline gap-2"
+                  >
+                    <span className="font-mono font-bold text-sm text-marigold">
+                      {fact.stat}
+                    </span>
+                    <span className="text-xs text-slate-200 truncate">{fact.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* AI Grounded Result Card */}
+              {aiResult && (
+                <div
+                  role="region"
+                  aria-label="Citizen Search Results"
+                  className="surface-card max-w-2xl mx-auto text-left bg-white text-ink rounded-xl p-5 border-2 border-brand m-panel"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+                    <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                      <span>{aiResult.title}</span>
+                    </div>
+                    <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                      {aiResult.guardrail}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed mb-3">{aiResult.answer}</p>
+                  {aiResult.eligibility && (
+                    <p className="text-xs text-slate-600 mb-1">
+                      <strong>{lang === "ta" ? "தகுதி:" : "Eligibility:"}</strong> {aiResult.eligibility}
+                    </p>
+                  )}
+                  {aiResult.docs && (
+                    <p className="text-xs text-slate-600 mb-2">
+                      <strong>{lang === "ta" ? "தேவையான ஆவணங்கள்:" : "Required Documents:"}</strong> {aiResult.docs}
+                    </p>
+                  )}
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="text-xs text-slate-500 font-mono">
+                      Source: {aiResult.citation}
+                    </span>
+                    <Link
+                      href={aiResult.url}
+                      className="link inline-flex items-center gap-1"
+                    >
+                      <span>{lang === "ta" ? "விண்ணப்பிக்கவும்" : "Proceed to Service"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        </nav>
+          </section>
+
+          {/* Quick In-Page Section Jump Navigation Strip */}
+          <nav
+            aria-label="Homepage Sections Quick Navigation"
+            className="sticky top-0 z-30 bg-white border-b border-slate-200 py-2 px-3 sm:px-6"
+          >
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 overflow-x-auto scroll-thin">
+              <span className="text-xs font-bold text-slate-500 shrink-0 hidden sm:inline">
+                {lang === "ta" ? "பிரிவுகளுக்கு செல்ல:" : "Jump to Section:"}
+              </span>
+              <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 scroll-thin">
+                {[
+                  { id: "popular-services", label_en: "Popular Services", label_ta: "விரைவு சேவைகள்" },
+                  { id: "services-by-category", label_en: "14 Domains", label_ta: "சேவைப் பிரிவுகள்" },
+                  { id: "service-action-panel", label_en: "Action Panel", label_ta: "நேரடி சேவைகள்" },
+                  { id: "life-situations", label_en: "Life Stages", label_ta: "வாழ்க்கை சூழல்" },
+                  { id: "welfare-schemes", label_en: "Schemes", label_ta: "நலத்திட்டங்கள்" },
+                  { id: "governance-admin", label_en: "Governance", label_ta: "அரசு கட்டமைப்பு" },
+                  { id: "contact-directory-preview", label_en: "Contacts", label_ta: "தொடர்பு கையேடு" },
+                  { id: "districts-departments", label_en: "38 Districts", label_ta: "மாவட்டங்கள்" },
+                  { id: "orders-notices", label_en: "G.O.s & Notices", label_ta: "அரசாணைகள்" },
+                  { id: "egov-portals", label_en: "e-Gov", label_ta: "மின்-ஆளுமை" },
+                  { id: "emergency-help", label_en: "24x7 Helplines", label_ta: "அவசர உதவி" },
+                ].map((sec) => (
+                  <a
+                    key={sec.id}
+                    href={`#${sec.id}`}
+                    className="chip hover:bg-brand hover:text-white hover:border-brand"
+                  >
+                    {lang === "ta" ? sec.label_ta : sec.label_en}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </nav>
 
         {/* =========================================================================
             SECTION 4: POPULAR SERVICES (QUICK ACCESS SERVICES)
@@ -659,35 +786,27 @@ export default function Home() {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+              <span className="eyebrow">
                 {lang === "ta" ? "அடிக்கடி தேவைப்படும் அரசு சேவைகள்" : "High Priority Services"}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                 {lang === "ta" ? "விரைவு சேவைகள் (Quick Access Services)" : "Popular Citizen Services"}
               </h3>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+              <div className="seg" role="group" aria-label="Services layout view">
                 <button
                   type="button"
+                  aria-pressed={popularServicesView === "card"}
                   onClick={() => setPopularServicesView("card")}
-                  className={`p-1.5 rounded-md text-xs font-semibold transition-all ${
-                    popularServicesView === "card"
-                      ? "bg-white text-[#004B87] shadow-xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
                   title="Card View (4 Col)"
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
+                  aria-pressed={popularServicesView === "list"}
                   onClick={() => setPopularServicesView("list")}
-                  className={`p-1.5 rounded-md text-xs font-semibold transition-all ${
-                    popularServicesView === "list"
-                      ? "bg-white text-[#004B87] shadow-xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
                   title="List View (2 Col)"
                 >
                   <List className="w-3.5 h-3.5" />
@@ -695,7 +814,7 @@ export default function Home() {
               </div>
               <Link
                 href="/services"
-                className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                className="link text-xs inline-flex items-center gap-1"
               >
                 <span>{lang === "ta" ? "அனைத்து 250+ சேவைகள்" : "View All 250+ Services"}</span>
                 <ChevronRight className="w-4 h-4" />
@@ -710,36 +829,36 @@ export default function Home() {
                 return (
                   <div
                     key={srv.id}
-                    className="bg-white rounded-xl border border-slate-200 hover:border-[#173B63] p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="bg-white rounded-xl border border-slate-200 hover:border-brand p-4 card-lift flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="p-2 rounded-lg bg-[#E9F2F7] text-[#173B63] group-hover:bg-[#173B63] group-hover:text-white transition-colors">
+                        <span className="p-2 rounded-lg bg-brand-50 text-brand group-hover:bg-brand group-hover:text-white transition-colors">
                           <IconComp className="w-4 h-4" />
                         </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                           {lang === "ta" ? srv.fee_ta : srv.fee_en}
                         </span>
                       </div>
 
-                      <h4 className="font-bold text-sm text-slate-900 group-hover:text-[#173B63] line-clamp-1">
+                      <h4 className="font-bold text-sm text-ink group-hover:text-brand line-clamp-1">
                         {lang === "ta" ? srv.title_ta : srv.title_en}
                       </h4>
 
-                      <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
                         {lang === "ta" ? srv.dept_ta : srv.dept_en}
                       </p>
                     </div>
 
                     <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                      <span className="text-xs text-slate-500 flex items-center gap-1">
                         <Clock className="w-3 h-3 text-slate-400" />
                         <span>{lang === "ta" ? srv.sla_ta : srv.sla_en}</span>
                       </span>
 
                       <Link
                         href={srv.href}
-                        className="font-bold text-xs text-[#087F8C] group-hover:text-[#173B63] inline-flex items-center gap-1"
+                        className="link text-xs inline-flex items-center gap-1"
                       >
                         <span>{lang === "ta" ? "விவரம்" : "Apply"}</span>
                         <ArrowRight className="w-3 h-3" />
@@ -756,28 +875,28 @@ export default function Home() {
                 return (
                   <div
                     key={srv.id}
-                    className="bg-white rounded-xl border border-slate-200 hover:border-[#173B63] p-3 shadow-2xs transition-all flex items-center justify-between gap-3 group"
+                    className="bg-white rounded-xl border border-slate-200 hover:border-brand p-3 card-lift flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <span className="p-2 rounded-lg bg-[#E9F2F7] text-[#173B63] group-hover:bg-[#173B63] group-hover:text-white transition-colors shrink-0">
+                      <span className="p-2 rounded-lg bg-brand-50 text-brand group-hover:bg-brand group-hover:text-white transition-colors shrink-0">
                         <IconComp className="w-4 h-4" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#173B63] truncate">
+                        <h4 className="font-bold text-xs sm:text-sm text-ink group-hover:text-brand truncate">
                           {lang === "ta" ? srv.title_ta : srv.title_en}
                         </h4>
-                        <p className="text-[11px] text-slate-500 truncate">
+                        <p className="text-xs text-slate-500 truncate">
                           {lang === "ta" ? srv.dept_ta : srv.dept_en} • SLA: {lang === "ta" ? srv.sla_ta : srv.sla_en}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                         {lang === "ta" ? srv.fee_ta : srv.fee_en}
                       </span>
                       <Link
                         href={srv.href}
-                        className="font-bold text-xs text-[#087F8C] hover:text-[#173B63] inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-50 hover:bg-slate-100 border border-slate-200"
+                        className="font-bold text-xs text-brand hover:text-brand-deep inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-paper hover:bg-brand-50 border border-slate-200"
                       >
                         <span>Apply</span>
                         <ArrowRight className="w-3 h-3" />
@@ -801,16 +920,16 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+                <span className="eyebrow">
                   {lang === "ta" ? "14 முதன்மை சேவைப் பிரிவுகள்" : "14 Service Domains"}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                   {lang === "ta" ? "அனைத்து சேவைப் பிரிவுகள் (Directory)" : "Browse All Services by Category"}
                 </h3>
               </div>
               <Link
                 href="/services"
-                className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                className="link text-xs inline-flex items-center gap-1"
               >
                 <span>{lang === "ta" ? "முழு பட்டியல்" : "Service Master"}</span>
                 <ChevronRight className="w-4 h-4" />
@@ -820,32 +939,35 @@ export default function Home() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
               {INLINE_SERVICE_CATEGORIES.map((cat) => {
                 const IconComp = iconMap[cat.iconName] || FileText;
+                const active = inlineCategoryTab === cat.id;
                 return (
                   <button
                     key={cat.id}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       setInlineCategoryTab(cat.id);
                       const el = document.getElementById("service-action-panel");
                       if (el) el.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
-                      inlineCategoryTab === cat.id
-                        ? "bg-[#173B63] text-white border-[#173B63] shadow-md"
-                        : "bg-slate-50 hover:bg-[#E9F2F7] border-slate-200 text-slate-800"
+                    className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between card-lift ${
+                      active
+                        ? "bg-brand-ink text-white border-brand-ink"
+                        : "bg-paper hover:bg-brand-50 border-slate-200 text-ink"
                     }`}
                   >
                     <IconComp
                       className={`w-5 h-5 mb-2 ${
-                        inlineCategoryTab === cat.id ? "text-amber-400" : "text-[#087F8C]"
+                        active ? "text-marigold" : "text-brand"
                       }`}
                     />
                     <div>
-                      <span className="font-extrabold text-xs block leading-tight">
+                      <span className="font-bold text-xs block leading-tight">
                         {lang === "ta" ? cat.label_ta : cat.label_en}
                       </span>
                       <span
-                        className={`text-[10px] mt-1 block font-medium ${
-                          inlineCategoryTab === cat.id ? "text-slate-300" : "text-slate-500"
+                        className={`text-xs mt-1 block font-medium ${
+                          active ? "text-slate-300" : "text-slate-500"
                         }`}
                       >
                         {cat.services.length} {lang === "ta" ? "சேவைகள்" : "Services"}
@@ -864,19 +986,19 @@ export default function Home() {
         <section
           id="service-action-panel"
           aria-label="Service Action Panel"
-          className="bg-[#E9F2F7] border-b border-slate-200 py-10 px-4 sm:px-6 scroll-mt-20"
+          className="bg-brand-50 border-b border-slate-200 py-10 px-4 sm:px-6 scroll-mt-20"
         >
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-300 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+                <span className="eyebrow">
                   {lang === "ta" ? "நேரடி சேவை நடவடிக்கை பலகை (AP Pattern)" : "Inline Service Action Panel"}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight flex items-center gap-2 mt-0.5">
                   <span>
                     {lang === "ta" ? currentInlineCategory.label_ta : currentInlineCategory.label_en}
                   </span>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#173B63] text-white">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand text-white">
                     {currentInlineCategory.services.length} {lang === "ta" ? "சேவைகள்" : "Live Services"}
                   </span>
                 </h3>
@@ -893,23 +1015,23 @@ export default function Home() {
               {currentInlineCategory.services.map((srv) => (
                 <div
                   key={srv.id}
-                  className="bg-white rounded-xl border border-slate-200 hover:border-[#173B63] p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                  className="bg-white rounded-xl border border-slate-200 hover:border-brand p-4 card-lift flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                         SLA: {lang === "ta" ? srv.sla_ta : srv.sla_en}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-slate-600">
+                      <span className="text-xs font-mono font-bold text-slate-600">
                         Fee: {lang === "ta" ? srv.fee_ta : srv.fee_en}
                       </span>
                     </div>
 
-                    <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
+                    <h4 className="font-bold text-sm text-ink leading-snug">
                       {lang === "ta" ? srv.name_ta : srv.name_en}
                     </h4>
 
-                    <p className="text-[11px] text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       {lang === "ta" ? srv.dept_ta : srv.dept_en}
                     </p>
                   </div>
@@ -918,7 +1040,7 @@ export default function Home() {
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     <Link
                       href={srv.detail_url}
-                      className="text-xs font-bold text-[#173B63] hover:text-[#087F8C]"
+                      className="link text-xs"
                     >
                       {lang === "ta" ? "விவரக்குறிப்பு" : "Checklist"}
                     </Link>
@@ -929,7 +1051,7 @@ export default function Home() {
                           href={srv.track_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-2.5 py-1 text-xs font-bold rounded border border-slate-300 text-slate-700 hover:bg-slate-50"
+                          className="px-2.5 py-1 text-xs font-bold rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50"
                         >
                           {lang === "ta" ? "நிலை" : "Track"}
                         </a>
@@ -938,7 +1060,7 @@ export default function Home() {
                         href={srv.apply_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-1 bg-[#173B63] hover:bg-[#0f2844] text-white rounded text-xs font-bold inline-flex items-center gap-1 transition-colors"
+                        className="px-3 py-1 bg-brand hover:bg-brand-hover text-white rounded-md text-xs font-bold inline-flex items-center gap-1 transition-colors"
                       >
                         <span>{lang === "ta" ? "விண்ணப்பிக்க" : "Apply"}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -961,16 +1083,16 @@ export default function Home() {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+              <span className="eyebrow">
                 {lang === "ta" ? "வாழ்க்கை சூழல் வாரியான தேவைகள்" : "Life Situation Discovery"}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                 {lang === "ta" ? "குடிமக்கள் சூழல் வாரியாக நலத்திட்டங்கள்" : "Browse by Life Situation"}
               </h3>
             </div>
             <Link
               href="/schemes"
-              className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+              className="link text-xs inline-flex items-center gap-1"
             >
               <span>{lang === "ta" ? "அனைத்து நலத்திட்டங்கள்" : "View All Schemes"}</span>
               <ChevronRight className="w-4 h-4" />
@@ -982,14 +1104,14 @@ export default function Home() {
               <Link
                 key={item.id}
                 href={item.href}
-                className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#173B63] hover:shadow-sm transition-all group flex flex-col justify-between"
+                className="p-4 rounded-xl border border-slate-200 bg-white hover:border-brand card-lift group flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <h4 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-[#173B63]">
+                    <h4 className="font-bold text-sm sm:text-base text-ink group-hover:text-brand">
                       {lang === "ta" ? item.label_ta : item.label_en}
                     </h4>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#173B63]">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-brand-50 text-brand">
                       {item.count}
                     </span>
                   </div>
@@ -998,7 +1120,7 @@ export default function Home() {
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-slate-100 text-xs font-bold text-[#087F8C] group-hover:text-[#173B63] flex items-center justify-between">
+                <div className="mt-3 pt-2 border-t border-slate-100 text-xs font-bold text-brand flex items-center justify-between">
                   <span>{lang === "ta" ? "திட்டங்களை காண்க" : "Explore Entitlements"}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </div>
@@ -1018,16 +1140,16 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+                <span className="eyebrow">
                   {lang === "ta" ? "அரசு தொடர்பு கையேடு (P0 Module)" : "Public Administration Directory"}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                   {lang === "ta" ? "அதிகாரிகள் மற்றும் துறைத் தொடர்புகள்" : "Government Contact Directory"}
                 </h3>
               </div>
               <Link
                 href="/contact-directory"
-                className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                className="link text-xs inline-flex items-center gap-1"
               >
                 <span>{lang === "ta" ? "முழு கையேடு தேடல்" : "Full Directory Search"}</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1046,12 +1168,12 @@ export default function Home() {
                       ? "அதிகாரி பெயர், பதவி, துறை அல்லது மாவட்டத்தை உள்ளிடவும்..."
                       : "Search official by Name, Designation, Department, or District..."
                   }
-                  className="w-full pl-10 pr-24 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#173B63]"
+                  className="w-full pl-10 pr-24 py-2.5 text-xs sm:text-sm bg-paper border border-slate-300 rounded-lg focus:outline-none"
                 />
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
                 <Link
                   href={`/contact-directory?q=${encodeURIComponent(dirSearchQuery)}`}
-                  className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-[#173B63] hover:bg-[#0f2844] text-white text-xs font-bold rounded-md flex items-center justify-center transition-colors"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-md flex items-center justify-center transition-colors"
                 >
                   {lang === "ta" ? "தேடுக" : "Find"}
                 </Link>
@@ -1073,10 +1195,10 @@ export default function Home() {
                   <Link
                     key={idx}
                     href={item.href}
-                    className="p-3 bg-slate-50 hover:bg-sky-50 rounded-lg border border-slate-200 hover:border-[#173B63] transition-all flex items-center gap-2.5 shadow-2xs group"
+                    className="p-3 bg-paper hover:bg-brand-50 rounded-lg border border-slate-200 hover:border-brand card-lift flex items-center gap-2.5 group"
                   >
-                    <IconComp className="w-4 h-4 text-[#087F8C] group-hover:text-[#173B63] shrink-0" />
-                    <span className="text-xs font-bold text-slate-800 group-hover:text-[#173B63] line-clamp-1">
+                    <IconComp className="w-4 h-4 text-brand shrink-0" />
+                    <span className="text-xs font-bold text-ink group-hover:text-brand line-clamp-1">
                       {lang === "ta" ? item.title_ta : item.title_en}
                     </span>
                   </Link>
@@ -1095,10 +1217,10 @@ export default function Home() {
           className="max-w-7xl mx-auto px-4 sm:px-6 py-10 scroll-mt-20"
         >
           <div className="mb-6 pb-2 border-b border-slate-200">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+            <span className="eyebrow">
               {lang === "ta" ? "அரசியலமைப்பு தூண்கள் (Telangana Pattern)" : "Constitutional Governance"}
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
               {lang === "ta" ? "அரசு மற்றும் நிர்வாகக் கட்டமைப்பு" : "Government and Administration"}
             </h3>
           </div>
@@ -1107,10 +1229,10 @@ export default function Home() {
             {CONSTITUTIONAL_PILLARS.map((pillar) => (
               <div
                 key={pillar.id}
-                className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between"
+                className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between"
               >
                 <div>
-                  <h4 className="font-black text-base text-[#173B63] mb-2 border-b border-slate-100 pb-2">
+                  <h4 className="font-bold text-base text-brand-deep mb-2 border-b border-slate-100 pb-2">
                     {lang === "ta" ? pillar.title_ta : pillar.title_en}
                   </h4>
                   <p className="text-xs text-slate-600 leading-relaxed mb-4">
@@ -1119,11 +1241,11 @@ export default function Home() {
 
                   <div className="space-y-2">
                     {pillar.leadership.map((lead, idx) => (
-                      <div key={idx} className="p-2 rounded bg-slate-50 border border-slate-100 text-xs">
-                        <span className="text-[10px] uppercase font-bold text-[#087F8C] block">
+                      <div key={idx} className="p-2.5 rounded-lg bg-paper border border-slate-100 text-xs">
+                        <span className="text-xs font-semibold text-brand block">
                           {lang === "ta" ? lead.role_ta : lead.role_en}
                         </span>
-                        <span className="font-bold text-slate-800">
+                        <span className="font-bold text-ink">
                           {lang === "ta" ? lead.name_ta : lead.name_en}
                         </span>
                       </div>
@@ -1134,7 +1256,7 @@ export default function Home() {
                 <div className="mt-5 pt-3 border-t border-slate-100">
                   <Link
                     href={pillar.link}
-                    className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                    className="link text-xs inline-flex items-center gap-1"
                   >
                     <span>{lang === "ta" ? "முழு கட்டமைப்பு" : "View Details"}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -1156,23 +1278,23 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+                <span className="eyebrow">
                   {lang === "ta" ? "38 மாவட்டங்கள் & 45 துறைகள்" : "District Administration"}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                   {lang === "ta" ? "மாவட்டங்கள் மற்றும் நிர்வாக வழிகாட்டி" : "Departments and Districts Explorer"}
                 </h3>
               </div>
               <Link
                 href="/districts"
-                className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                className="link text-xs inline-flex items-center gap-1"
               >
                 <span>{lang === "ta" ? "அனைத்து மாவட்ட பக்கங்கள்" : "All District Portals"}</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="bg-slate-50 rounded-xl border border-slate-200 p-5 shadow-2xs grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <div className="bg-paper rounded-xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
               {/* District Selector Dropdown */}
               <div className="space-y-2">
                 <label htmlFor="final-district-select" className="block text-xs font-bold text-slate-700">
@@ -1182,7 +1304,7 @@ export default function Home() {
                   id="final-district-select"
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#173B63]"
+                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-deep"
                 >
                   {TN_DISTRICTS_LIST.map((dist) => (
                     <option key={dist.id} value={dist.id}>
@@ -1190,7 +1312,7 @@ export default function Home() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   {lang === "ta"
                     ? "மாவட்ட ஆட்சியரக தொடர்பு மற்றும் இணையதள விவரங்களை உடனடியாக அறியலாம்."
                     : "Instant Collectorate phone, email, and NIC portal access."}
@@ -1200,10 +1322,10 @@ export default function Home() {
               {/* District Live Details Card */}
               <div className="md:col-span-2 p-4 bg-white rounded-lg border border-sky-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#173B63] text-white">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-brand-deep text-white">
                     {currentDistrictData.id}
                   </span>
-                  <h4 className="text-base sm:text-lg font-black text-slate-900">
+                  <h4 className="text-base sm:text-lg font-bold text-slate-900">
                     {lang === "ta" ? currentDistrictData.name_ta : currentDistrictData.name_en}{" "}
                     <span className="text-xs font-semibold text-slate-600">
                       ({lang === "ta" ? currentDistrictData.hq_ta : currentDistrictData.hq_en} HQ)
@@ -1211,8 +1333,8 @@ export default function Home() {
                   </h4>
                   <p className="text-xs text-slate-700 font-medium">{currentDistrictData.collector_en}</p>
                   <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                    <span className="flex items-center gap-1 font-mono font-bold text-[#173B63]">
-                      <PhoneCall className="w-3.5 h-3.5 text-[#087F8C]" />
+                    <span className="flex items-center gap-1 font-mono font-bold text-brand-deep">
+                      <PhoneCall className="w-3.5 h-3.5 text-brand" />
                       <a href={`tel:${currentDistrictData.phone}`}>{currentDistrictData.phone}</a>
                     </span>
                     <span className="text-slate-400">|</span>
@@ -1224,7 +1346,7 @@ export default function Home() {
                   href={currentDistrictData.portal}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 bg-[#173B63] hover:bg-[#0f2844] text-white font-bold text-xs rounded-lg transition-colors inline-flex items-center gap-1 shrink-0"
+                  className="px-4 py-2 bg-brand-deep hover:bg-brand-ink text-white font-bold text-xs rounded-lg transition-colors inline-flex items-center gap-1 shrink-0"
                 >
                   <span>{lang === "ta" ? "மாவட்ட இணையதளம்" : "District Portal"}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1244,16 +1366,16 @@ export default function Home() {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+              <span className="eyebrow">
                 {lang === "ta" ? "அரசாணைகள் & அறிவிப்புகள்" : "Orders & Notice Board"}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                 {lang === "ta" ? "சமீபத்திய அரசாணைகள் & ஆவணங்கள்" : "Government Orders and Documents"}
               </h3>
             </div>
             <Link
               href="/documents"
-              className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+              className="link text-xs inline-flex items-center gap-1"
             >
               <span>{lang === "ta" ? "அனைத்து ஆவணங்கள்" : "Document Archive"}</span>
               <ChevronRight className="w-4 h-4" />
@@ -1261,7 +1383,7 @@ export default function Home() {
           </div>
 
           {/* Notice Board Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 pb-2 mb-4">
+          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 pb-2 mb-4 scroll-thin" role="tablist" aria-label="Notice Board Categories">
             {[
               { id: "gos", label_en: "Government Orders", label_ta: "அரசாணைகள் (G.O.)" },
               { id: "notifications", label_en: "Notifications", label_ta: "அறிவிக்கைகள்" },
@@ -1274,11 +1396,14 @@ export default function Home() {
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => setSelectedNoticeTab(tab.id as any)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors border ${
+                  className={`tab-flat px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border ${
                     isSelected
-                      ? "bg-[#173B63] text-white border-[#173B63]"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      ? "bg-brand-ink text-white border-brand-ink"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                   }`}
                 >
                   {lang === "ta" ? tab.label_ta : tab.label_en}
@@ -1288,34 +1413,34 @@ export default function Home() {
           </div>
 
           {/* Tab Content Display */}
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50 overflow-hidden">
+          <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white overflow-hidden">
             {NOTICE_BOARD_DATA[selectedNoticeTab].map((item: any) => (
               <div
                 key={item.id}
-                className="p-4 bg-white hover:bg-sky-50/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3"
+                className="p-4 bg-white hover:bg-brand-50/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-sky-100 text-[#173B63]">
+                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-50 text-brand">
                       {item.number}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">
+                    <span className="text-xs text-slate-500 font-medium">
                       {lang === "ta" ? item.dept_ta : item.dept_en}
                     </span>
                   </div>
-                  <p className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
+                  <p className="font-bold text-xs sm:text-sm text-ink leading-snug">
                     {lang === "ta" ? item.title_ta : item.title_en}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0 text-xs">
-                  <span className="text-slate-400 font-mono text-[11px]">{item.date}</span>
+                  <span className="text-slate-400 font-mono text-xs">{item.date}</span>
                   {item.isExternal ? (
                     <a
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#E9F2F7] hover:bg-[#173B63] text-[#173B63] hover:text-white font-bold transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand text-brand hover:text-white font-bold transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>{item.size || "Portal"}</span>
@@ -1323,7 +1448,7 @@ export default function Home() {
                   ) : (
                     <Link
                       href={item.href}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#E9F2F7] hover:bg-[#173B63] text-[#173B63] hover:text-white font-bold transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand text-brand hover:text-white font-bold transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>{item.size || "Download"}</span>
@@ -1341,15 +1466,15 @@ export default function Home() {
         <section
           id="egov-portals"
           aria-label="e-Governance Portal Directory"
-          className="bg-[#E9F2F7] border-y border-slate-200 py-10 px-4 sm:px-6 scroll-mt-20"
+          className="bg-brand-50 border-y border-slate-200 py-10 px-4 sm:px-6 scroll-mt-20"
         >
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-300 gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+                <span className="eyebrow">
                   {lang === "ta" ? "டிஜிட்டல் தமிழ்நாடு" : "Digital Tamil Nadu"}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                   {lang === "ta" ? "முக்கிய மின்-ஆளுமை இணையதளங்கள்" : "e-Governance Portal Directory"}
                 </h3>
               </div>
@@ -1362,21 +1487,21 @@ export default function Home() {
               {E_GOVERNANCE_PORTALS.map((portal) => (
                 <div
                   key={portal.id}
-                  className="bg-white rounded-xl border border-slate-200 hover:border-[#173B63] p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                  className="bg-white rounded-xl border border-slate-200 hover:border-brand p-5 card-lift flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#173B63]">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-brand-50 text-brand">
                         {lang === "ta" ? portal.category_ta : portal.category_en}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-semibold">TNeGA / NIC</span>
+                      <span className="text-xs text-slate-400 font-semibold">TNeGA / NIC</span>
                     </div>
 
-                    <h4 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-[#173B63]">
+                    <h4 className="font-bold text-sm sm:text-base text-ink group-hover:text-brand">
                       {lang === "ta" ? portal.name_ta : portal.name_en}
                     </h4>
 
-                    <p className="text-[11px] font-medium text-[#087F8C] mt-0.5">
+                    <p className="text-xs font-medium text-brand mt-0.5">
                       {lang === "ta" ? portal.dept_ta : portal.dept_en}
                     </p>
 
@@ -1386,14 +1511,14 @@ export default function Home() {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-xs font-mono text-slate-400">
                       {new URL(portal.url).hostname}
                     </span>
                     <a
                       href={portal.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-[#E9F2F7] hover:bg-[#173B63] text-[#173B63] hover:text-white rounded-md text-xs font-bold transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-brand-50 hover:bg-brand text-brand hover:text-white rounded-md text-xs font-bold transition-colors"
                     >
                       <span>{lang === "ta" ? "தளத்திற்கு செல்க" : "Visit Portal"}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -1415,16 +1540,16 @@ export default function Home() {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+              <span className="eyebrow">
                 {lang === "ta" ? "அரசு நலத்திட்டங்கள் & உதவிகள்" : "Welfare & Social Security"}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                 {lang === "ta" ? "முக்கிய அரசு நலத்திட்டங்கள்" : "Schemes and Benefits"}
               </h3>
             </div>
             <Link
               href="/schemes"
-              className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+              className="link text-xs inline-flex items-center gap-1"
             >
               <span>{lang === "ta" ? "அனைத்து திட்டங்கள்" : "All Welfare Schemes"}</span>
               <ChevronRight className="w-4 h-4" />
@@ -1438,18 +1563,18 @@ export default function Home() {
               { title_en: "Tamil Pudhalvan Thittam", title_ta: "தமிழ்ப் புதல்வன் திட்டம்", amount: "₹1,000 / month", dept: "Social Welfare", href: "/schemes" },
               { title_en: "Chief Minister Comprehensive Health Insurance", title_ta: "முதலமைச்சர் விரிவான மருத்துவக் காப்பீடு", amount: "₹5 Lakhs / year", dept: "Health & Family Welfare", href: "/schemes" },
             ].map((sch, idx) => (
-              <div key={idx} className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col justify-between">
+              <div key={idx} className="p-4 bg-white rounded-xl border border-slate-200 hover:border-brand card-lift flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2 inline-block">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2 inline-block">
                     {sch.amount}
                   </span>
-                  <h4 className="font-extrabold text-sm text-slate-900">
+                  <h4 className="font-bold text-sm text-ink">
                     {lang === "ta" ? sch.title_ta : sch.title_en}
                   </h4>
-                  <p className="text-[11px] text-slate-500 mt-1">{sch.dept}</p>
+                  <p className="text-xs text-slate-500 mt-1">{sch.dept}</p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-100">
-                  <Link href={sch.href} className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1">
+                  <Link href={sch.href} className="link text-xs inline-flex items-center gap-1">
                     <span>{lang === "ta" ? "விவரம்" : "Eligibility"}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
@@ -1470,10 +1595,10 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+                <span className="eyebrow">
                   {lang === "ta" ? "செய்திகள் & ஆட்சேர்ப்பு" : "Updates & Jobs"}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                   {lang === "ta" ? "அரசு செய்திகள் மற்றும் வேலைவாய்ப்பு அறிவிப்புகள்" : "Announcements and Recruitment"}
                 </h3>
               </div>
@@ -1481,7 +1606,7 @@ export default function Home() {
                 href="https://www.tnpsc.gov.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                className="link text-xs inline-flex items-center gap-1"
               >
                 <span>{lang === "ta" ? "டிஎன்பிஎஸ்சி தளம்" : "TNPSC Portal"}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -1489,35 +1614,35 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-[#173B63]">
+              <div className="p-4 bg-paper rounded-xl border border-slate-200 space-y-2">
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-brand-50 text-brand">
                   TNPSC Recruitment
                 </span>
-                <h4 className="font-bold text-sm text-slate-900">
+                <h4 className="font-bold text-sm text-ink">
                   Combined Civil Services Examination - Group II & IIA (1,240 Posts)
                 </h4>
                 <p className="text-xs text-slate-600">
                   Online applications invited for Assistant Section Officer, Sub-Registrar, and Municipal Executive Officer posts.
                 </p>
                 <div className="pt-2 text-xs">
-                  <a href="https://www.tnpsc.gov.in/" target="_blank" rel="noopener noreferrer" className="font-bold text-[#173B63] hover:underline">
+                  <a href="https://www.tnpsc.gov.in/" target="_blank" rel="noopener noreferrer" className="link">
                     View Recruitment Notification →
                   </a>
                 </div>
               </div>
 
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+              <div className="p-4 bg-paper rounded-xl border border-slate-200 space-y-2">
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">
                   DIPR Press Release
                 </span>
-                <h4 className="font-bold text-sm text-slate-900">
+                <h4 className="font-bold text-sm text-ink">
                   State Disaster Relief Authority weather alert and advisory for coastal districts
                 </h4>
                 <p className="text-xs text-slate-600">
                   Fishermen advised not to venture into deep sea. 24x7 district control rooms established.
                 </p>
                 <div className="pt-2 text-xs">
-                  <a href="/documents" className="font-bold text-[#173B63] hover:underline">
+                  <a href="/documents" className="link">
                     Read Official Advisory →
                   </a>
                 </div>
@@ -1536,10 +1661,10 @@ export default function Home() {
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b border-slate-200 gap-2">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#087F8C]">
+              <span className="eyebrow">
                 {lang === "ta" ? "கலாச்சாரம் & பாரம்பரியம்" : "Heritage & Tourism"}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                 {lang === "ta" ? "தமிழ்நாடு சுற்றுலா & வரலாற்றுச் சிறப்புமிக்க இடங்கள்" : "Tourism and Culture"}
               </h3>
             </div>
@@ -1547,7 +1672,7 @@ export default function Home() {
               href="https://www.tamilnadutourism.tn.gov.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+              className="link text-xs inline-flex items-center gap-1"
             >
               <span>{lang === "ta" ? "TTDC சுற்றுலா தளம்" : "Official TTDC Portal"}</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1558,16 +1683,16 @@ export default function Home() {
             {TOURISM_HIGHLIGHTS.map((spot) => (
               <div
                 key={spot.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                className="rounded-xl border border-slate-200 hover:border-brand bg-white p-4 card-lift flex flex-col justify-between group"
               >
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 mb-2 inline-block">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 mb-2 inline-block">
                     {spot.badge}
                   </span>
-                  <h4 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-[#173B63]">
+                  <h4 className="font-bold text-sm sm:text-base text-ink group-hover:text-brand">
                     {lang === "ta" ? spot.title_ta : spot.title_en}
                   </h4>
-                  <p className="text-[11px] font-semibold text-[#087F8C] mt-0.5">
+                  <p className="text-xs font-semibold text-brand mt-0.5">
                     {lang === "ta" ? spot.location_ta : spot.location_en}
                   </p>
                   <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
@@ -1580,7 +1705,7 @@ export default function Home() {
                     href={spot.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-bold text-[#173B63] hover:text-[#087F8C] inline-flex items-center gap-1"
+                    className="link text-xs inline-flex items-center gap-1"
                   >
                     <span>{lang === "ta" ? "சுற்றுலா விவரம்" : "Explore Spot"}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -1601,10 +1726,10 @@ export default function Home() {
         >
           <div className="max-w-7xl mx-auto">
             <div className="mb-6 pb-2 border-b border-slate-200">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              <span className="text-xs font-bold tracking-wider text-red-600">
                 {lang === "ta" ? "அவசர உதவி & குறைதீர்ப்பு" : "24x7 Assistance"}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-bold text-ink tracking-tight mt-0.5">
                 {lang === "ta" ? "அரசு அவசர உதவி எண்கள் & பொது மக்கள் குறைதீர்ப்பு" : "Emergency and Grievance Help"}
               </h3>
             </div>
@@ -1615,19 +1740,19 @@ export default function Home() {
                 return (
                   <div
                     key={hl.id}
-                    className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-slate-200 hover:border-red-400 bg-paper card-lift flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <IconComp className="w-5 h-5 text-red-600" />
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">
+                        <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">
                           24x7
                         </span>
                       </div>
-                      <h4 className="font-extrabold text-xs sm:text-sm text-slate-900">
+                      <h4 className="font-bold text-xs sm:text-sm text-ink">
                         {lang === "ta" ? hl.title_ta : hl.title_en}
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         {lang === "ta" ? hl.desc_ta : hl.desc_en}
                       </p>
                     </div>
@@ -1635,7 +1760,7 @@ export default function Home() {
                     <div className="mt-3 pt-2 border-t border-slate-200">
                       <a
                         href={`tel:${hl.number}`}
-                        className="font-mono text-base font-black text-[#173B63] hover:text-red-700 block tracking-wider"
+                        className="font-mono text-base font-bold text-brand-deep hover:text-red-700 block tracking-wider"
                       >
                         {hl.number}
                       </a>
@@ -1646,13 +1771,12 @@ export default function Home() {
             </div>
           </div>
         </section>
+        {/* =========================================================================
+            SECTION 17: COMPREHENSIVE FOOTER & SITEMAP
+            ========================================================================= */}
+        <FooterSitemap lang={lang} />
       </main>
       </div>
-
-      {/* =========================================================================
-          SECTION 17: COMPREHENSIVE FOOTER & SITEMAP
-          ========================================================================= */}
-      <FooterSitemap lang={lang} />
     </div>
   );
 }

@@ -47,7 +47,7 @@ export default function DocumentsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -59,7 +59,7 @@ export default function DocumentsPage() {
               <h1 className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
                 {lang === "ta" ? "அரசு ஆணைகள் & ஆவணங்கள் களஞ்சியம்" : "Government Orders & Publications Repository"}
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                 {filtered.length} {lang === "ta" ? "ஆவணங்கள்" : "Documents"}
               </span>
             </div>
@@ -77,7 +77,7 @@ export default function DocumentsPage() {
               onClick={() => setViewMode("card")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "card"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="Card View"
@@ -90,7 +90,7 @@ export default function DocumentsPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="List View (Two Columns)"
@@ -109,7 +109,7 @@ export default function DocumentsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={lang === "ta" ? "கோரிக்கை எண் 21, அரசாணை எண், துறை..." : "Search by G.O. No, subject, Demand 21..."}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#004B87] bg-slate-50 focus:bg-white"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand bg-slate-50 focus:bg-white"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" />
           </div>
@@ -145,36 +145,36 @@ export default function DocumentsPage() {
             {filtered.map((doc) => (
               <article
                 key={doc.id}
-                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-[#004B87] transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-3 group"
+                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-brand transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-3 group"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#004B87] flex items-center justify-center shrink-0 border border-blue-100">
+                  <div className="w-9 h-9 rounded-lg bg-blue-50 text-brand flex items-center justify-center shrink-0 border border-blue-100">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span className="font-mono text-[10px] font-bold text-blue-800 bg-blue-50 px-2 py-0.2 rounded border border-blue-200">
+                      <span className="font-mono text-xs font-bold text-blue-800 bg-blue-50 px-2 py-0.2 rounded border border-blue-200">
                         {doc.id}
                       </span>
-                      <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.2 rounded">
+                      <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.2 rounded">
                         {doc.type}
                       </span>
                       {doc.is_machine_readable ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
                           <CheckCircle className="w-3 h-3" /> OCR Indexed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
                           <AlertCircle className="w-3 h-3" /> Scanned
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] leading-snug transition-colors">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand leading-snug transition-colors">
                       {lang === "ta" ? doc.subject_ta : doc.subject_en}
                     </h3>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mt-1 font-medium">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1 font-medium">
                       <span className="flex items-center gap-1">
                         <Building className="w-3 h-3 text-slate-400" />
                         {lang === "ta" ? doc.dept_ta : doc.dept_en}
@@ -191,7 +191,7 @@ export default function DocumentsPage() {
                 <div className="flex items-center gap-2 self-end md:self-center shrink-0">
                   <a
                     href={doc.url}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004B87] hover:bg-blue-900 text-white font-bold text-xs transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-blue-900 text-white font-bold text-xs transition-colors shadow-xs"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{lang === "ta" ? "பதிவிறக்கு" : "Download PDF"}</span>
@@ -206,21 +206,21 @@ export default function DocumentsPage() {
             {filtered.map((doc) => (
               <div
                 key={doc.id}
-                className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group"
+                className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-[9px] font-bold text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 shrink-0">
+                    <span className="font-mono text-xs font-bold text-blue-800 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 shrink-0">
                       {doc.id}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium shrink-0">
+                    <span className="text-xs text-slate-400 font-medium shrink-0">
                       {doc.date}
                     </span>
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] truncate">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand truncate">
                     {lang === "ta" ? doc.subject_ta : doc.subject_en}
                   </h3>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-xs text-slate-500 truncate">
                     {lang === "ta" ? doc.dept_ta : doc.dept_en} • {doc.file_size}
                   </p>
                 </div>
@@ -228,7 +228,7 @@ export default function DocumentsPage() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <a
                     href={doc.url}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#004B87] hover:bg-blue-900 text-white font-bold text-xs shadow-xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-brand hover:bg-blue-900 text-white font-bold text-xs shadow-xs"
                   >
                     <Download className="w-3 h-3" />
                     <span>PDF</span>

@@ -283,7 +283,7 @@ export default function GrievanceTrackingPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -292,7 +292,7 @@ export default function GrievanceTrackingPage() {
               </span>
             </div>
             <h1 className="text-lg md:text-xl font-bold text-slate-900 flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-[#004B87]" />
+              <ShieldAlert className="w-5 h-5 text-brand" />
               <span>
                 {lang === "ta"
                   ? "முதலமைச்சரின் உதவி மையம் & குறைதீர்ப்பு மேலாண்மை"
@@ -331,12 +331,12 @@ export default function GrievanceTrackingPage() {
                     ? "மனு குறிப்பு எண் (எ.கா: GRV-TN-2026-08912)..."
                     : "Enter Grievance Reference (e.g., GRV-TN-2026-08912)..."
                 }
-                className="w-full pl-9 pr-3 py-2 text-xs md:text-sm bg-slate-50 focus:bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87] uppercase font-mono"
+                className="w-full pl-9 pr-3 py-2 text-xs md:text-sm bg-slate-50 focus:bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand uppercase font-mono"
               />
             </div>
             <button
               type="submit"
-              className="w-full sm:w-auto px-4 py-2 bg-[#004B87] hover:bg-[#003366] text-white text-xs md:text-sm font-semibold rounded-md shadow-xs transition-colors flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-ink text-white text-xs md:text-sm font-semibold rounded-md shadow-xs transition-colors flex items-center justify-center gap-1.5"
             >
               <Search className="w-4 h-4" />
               <span>{lang === "ta" ? "மனு நிலையை அறி" : "Track Status"}</span>
@@ -345,7 +345,7 @@ export default function GrievanceTrackingPage() {
 
           {/* Quick Examples Pill */}
           <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
-            <span className="font-semibold text-[11px] text-slate-400">
+            <span className="font-semibold text-xs text-slate-400">
               {lang === "ta" ? "மாதிரி மனுக்கள்:" : "Sample Grievances:"}
             </span>
             <button
@@ -354,7 +354,7 @@ export default function GrievanceTrackingPage() {
                 setSearchInput("GRV-TN-2026-08912");
                 setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-08912"]);
               }}
-              className="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-[#004B87] rounded font-mono text-[11px] font-semibold transition-colors"
+              className="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-brand rounded font-mono text-xs font-semibold transition-colors"
             >
               GRV-TN-2026-08912 (Revenue)
             </button>
@@ -364,7 +364,7 @@ export default function GrievanceTrackingPage() {
                 setSearchInput("GRV-TN-2026-07419");
                 setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-07419"]);
               }}
-              className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded font-mono text-[11px] font-semibold transition-colors"
+              className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded font-mono text-xs font-semibold transition-colors"
             >
               GRV-TN-2026-07419 (Social Welfare)
             </button>
@@ -381,7 +381,7 @@ export default function GrievanceTrackingPage() {
                   {selectedRecord.grievance_id}
                 </span>
                 <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold border ${getStageColor(
+                  className={`text-xs px-2 py-0.5 rounded-full font-bold border ${getStageColor(
                     selectedRecord.current_stage
                   )}`}
                 >
@@ -393,7 +393,7 @@ export default function GrievanceTrackingPage() {
                 <h3 className="font-bold text-sm text-slate-900 leading-snug">
                   {lang === "ta" ? selectedRecord.subject_ta : selectedRecord.subject_en}
                 </h3>
-                <span className="inline-block mt-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                <span className="inline-block mt-1 text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                   {selectedRecord.category}
                 </span>
               </div>
@@ -426,11 +426,11 @@ export default function GrievanceTrackingPage() {
               </div>
 
               <div className="pt-2 border-t border-slate-100 text-xs space-y-1">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-xs font-bold text-slate-400 tracking-wider block">
                   {lang === "ta" ? "தற்போதைய பொறுப்பாளர்" : "Current Handling Officer"}
                 </span>
                 <p className="font-semibold text-slate-800">{selectedRecord.handling_officer}</p>
-                <p className="text-slate-500 text-[11px]">{selectedRecord.handling_office}</p>
+                <p className="text-slate-500 text-xs">{selectedRecord.handling_office}</p>
               </div>
 
               <div className="pt-3 border-t border-slate-100">
@@ -449,14 +449,14 @@ export default function GrievanceTrackingPage() {
             <div className="lg:col-span-2 bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h2 className="font-bold text-sm text-slate-800 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#004B87]" />
+                  <Clock className="w-4 h-4 text-brand" />
                   <span>
                     {lang === "ta"
                       ? "நிலை வாரியான காலவரிசை & தணிக்கைப் பதிவு"
                       : "Stage-by-Stage Lifecycle Timeline & Action Log"}
                   </span>
                 </h2>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-xs text-slate-400">
                   {selectedRecord.timeline.filter((t) => t.isCompleted).length} / {selectedRecord.timeline.length} {lang === "ta" ? "நிலைகள் முடிவுற்றன" : "Stages Complete"}
                 </span>
               </div>
@@ -470,7 +470,7 @@ export default function GrievanceTrackingPage() {
                         step.isCompleted
                           ? "bg-emerald-600 border-white text-white shadow-xs"
                           : step.isCurrent
-                          ? "bg-amber-500 border-white text-white ring-4 ring-amber-100 animate-pulse"
+                          ? "bg-amber-500 border-white text-white ring-4 ring-amber-100"
                           : "bg-slate-100 border-slate-300 text-slate-400"
                       }`}
                     >
@@ -499,19 +499,19 @@ export default function GrievanceTrackingPage() {
                             {lang === "ta" ? step.label_ta : step.label_en}
                           </span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.2 rounded font-mono font-semibold ${getStageColor(
+                            className={`text-xs px-1.5 py-0.2 rounded font-mono font-semibold ${getStageColor(
                               step.stage
                             )}`}
                           >
                             {step.stage}
                           </span>
                         </div>
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-mono text-xs text-slate-500">
                           {step.timestamp}
                         </span>
                       </div>
 
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                         <span className="flex items-center gap-1">
                           <User className="w-3 h-3 text-slate-400" />
                           <strong className="font-semibold">{step.officer}</strong>
@@ -522,7 +522,7 @@ export default function GrievanceTrackingPage() {
                         </span>
                       </div>
 
-                      <p className="mt-1.5 text-slate-700 bg-white/70 p-2 rounded border border-slate-200/50 text-[11px]">
+                      <p className="mt-1.5 text-slate-700 bg-white/70 p-2 rounded border border-slate-200/50 text-xs">
                         {lang === "ta" ? step.remarks_ta : step.remarks_en}
                       </p>
                     </div>
@@ -570,7 +570,7 @@ export default function GrievanceTrackingPage() {
                 <select
                   value={filterStage}
                   onChange={(e) => setFilterStage(e.target.value)}
-                  className="text-xs bg-slate-50 border border-slate-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#004B87]"
+                  className="text-xs bg-slate-50 border border-slate-300 rounded px-2 py-1 focus:ring-1 focus:ring-brand"
                 >
                   <option value="ALL">All Stages / அனைத்து நிலைகள்</option>
                   <option value="ASSIGNED">ASSIGNED (ஒப்படைக்கப்பட்டது)</option>
@@ -595,24 +595,24 @@ export default function GrievanceTrackingPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   <tr className="hover:bg-slate-50">
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#004B87]">
+                    <td className="py-2.5 px-3 font-mono font-bold text-brand">
                       GRV-TN-2026-08912
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="font-semibold text-slate-800">K. R. Murugan</div>
-                      <div className="text-[11px] text-slate-500">Salem West</div>
+                      <div className="text-xs text-slate-500">Salem West</div>
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="text-slate-800">Delay in Sub-Division Patta Transfer</div>
-                      <div className="text-[11px] text-slate-500">Revenue / Patta Chitta</div>
+                      <div className="text-xs text-slate-500">Revenue / Patta Chitta</div>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800">
+                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">
                         OVERDUE (2 Days)
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
+                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
                         IN PROGRESS
                       </span>
                     </td>
@@ -620,31 +620,31 @@ export default function GrievanceTrackingPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-08912"])}
-                        className="px-2.5 py-1 bg-[#004B87] hover:bg-[#003366] text-white rounded text-[11px] font-semibold"
+                        className="px-2.5 py-1 bg-brand hover:bg-brand-ink text-white rounded text-xs font-semibold"
                       >
                         Review
                       </button>
                     </td>
                   </tr>
                   <tr className="hover:bg-slate-50">
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#004B87]">
+                    <td className="py-2.5 px-3 font-mono font-bold text-brand">
                       GRV-TN-2026-07419
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="font-semibold text-slate-800">S. Vasanthi</div>
-                      <div className="text-[11px] text-slate-500">Madurai North</div>
+                      <div className="text-xs text-slate-500">Madurai North</div>
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="text-slate-800">Pudhumai Penn Monthly Incentive Credit</div>
-                      <div className="text-[11px] text-slate-500">Social Welfare / Direct Benefit</div>
+                      <div className="text-xs text-slate-500">Social Welfare / Direct Benefit</div>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">
                         COMPLIANT (Within SLA)
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                         RESOLVED
                       </span>
                     </td>
@@ -652,7 +652,7 @@ export default function GrievanceTrackingPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-07419"])}
-                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold"
+                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold"
                       >
                         Inspect ATR
                       </button>

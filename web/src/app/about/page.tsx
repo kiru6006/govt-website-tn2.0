@@ -64,7 +64,7 @@ export default function AboutTamilNaduPage() {
         {/* Breadcrumb & Title */}
         <div className="border-b border-slate-200 pb-3">
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-            <Link href="/" className="hover:text-[#004B87]">
+            <Link href="/" className="hover:text-brand">
               {lang === "ta" ? "முகப்பு" : "Home"}
             </Link>
             <span>/</span>
@@ -73,7 +73,7 @@ export default function AboutTamilNaduPage() {
             </span>
           </div>
           <h1 className="text-xl md:text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Landmark className="w-6 h-6 text-[#004B87]" />
+            <Landmark className="w-6 h-6 text-brand" />
             <span>
               {lang === "ta"
                 ? "தமிழ்நாடு மாநில அதிகாரப்பூர்வ விவரக்குறிப்பு"
@@ -106,7 +106,7 @@ export default function AboutTamilNaduPage() {
           </div>
 
           <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-2 text-xs">
-            <h3 className="font-bold text-slate-800 uppercase tracking-wider text-[11px] pb-1 border-b border-slate-200">
+            <h3 className="font-bold text-slate-800 tracking-wider text-xs pb-1 border-b border-slate-200">
               {lang === "ta" ? "முக்கிய விவரங்கள்" : "Key Quick Facts"}
             </h3>
             <div className="flex justify-between">
@@ -139,13 +139,13 @@ export default function AboutTamilNaduPage() {
         {/* 2. OFFICIAL STATE SYMBOLS */}
         <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs space-y-3">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
-            <Award className="w-4 h-4 text-[#004B87]" />
+            <Award className="w-4 h-4 text-brand" />
             <span>{lang === "ta" ? "அரசு அங்கீகரித்த மாநில சின்னங்கள்" : "Official State Symbols of Tamil Nadu"}</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {stateSymbols.map((item, idx) => (
               <div key={idx} className="bg-slate-50 p-2.5 rounded border border-slate-200 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                <span className="text-xs uppercase font-bold text-slate-400 block">
                   {lang === "ta" ? item.label_ta : item.label_en}
                 </span>
                 <span className="font-bold text-slate-900 mt-0.5 block">
@@ -159,16 +159,16 @@ export default function AboutTamilNaduPage() {
         {/* 3. ECONOMIC PROFILE & INDUSTRIAL HUBS */}
         <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs space-y-3">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
-            <TrendingUp className="w-4 h-4 text-[#004B87]" />
+            <TrendingUp className="w-4 h-4 text-brand" />
             <span>{lang === "ta" ? "பொருளாதார பலம் & தொழில் கட்டமைப்பு" : "Economic Powerhouse & Growth Metrics"}</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {economicFacts.map((fact, idx) => (
               <div key={idx} className="p-3 bg-blue-50/50 rounded border border-blue-100 text-xs">
-                <span className="text-[11px] font-semibold text-slate-600 block">
+                <span className="text-xs font-semibold text-slate-600 block">
                   {lang === "ta" ? fact.metric_ta : fact.metric_en}
                 </span>
-                <span className="font-bold text-sm text-[#004B87] mt-1 block">
+                <span className="font-bold text-sm text-brand mt-1 block">
                   {fact.value}
                 </span>
               </div>
@@ -179,13 +179,13 @@ export default function AboutTamilNaduPage() {
         {/* 4. PUBLIC HOLIDAYS CALENDAR (2026) */}
         <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs space-y-3">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
-            <Calendar className="w-4 h-4 text-[#004B87]" />
+            <Calendar className="w-4 h-4 text-brand" />
             <span>{lang === "ta" ? "அரசு பொது விடுமுறை நாட்கள் (2026)" : "Public Holidays Calendar (2026)"}</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {publicHolidays2026.map((h, idx) => (
               <div key={idx} className="flex items-center gap-2.5 p-2 rounded bg-slate-50 border border-slate-200 text-xs">
-                <div className="w-12 h-10 rounded bg-[#004B87] text-white flex flex-col items-center justify-center font-mono font-bold text-[10px] flex-shrink-0">
+                <div className="w-12 h-10 rounded bg-brand text-white flex flex-col items-center justify-center font-mono font-bold text-xs flex-shrink-0">
                   <span>{h.date.split(" ")[0]}</span>
                   <span>{h.date.split(" ")[1]}</span>
                 </div>
@@ -193,7 +193,7 @@ export default function AboutTamilNaduPage() {
                   <span className="font-bold text-slate-800 block">
                     {lang === "ta" ? h.occasion_ta : h.occasion_en}
                   </span>
-                  <span className="text-[10px] text-slate-400">Gazetted Public Holiday</span>
+                  <span className="text-xs text-slate-400">Gazetted Public Holiday</span>
                 </div>
               </div>
             ))}

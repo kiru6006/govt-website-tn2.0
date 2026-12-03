@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import StandardHeaderControls from "@/components/navigation/StandardHeaderControls";
 import {
   Home,
   FileText,
@@ -19,17 +20,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
-  Globe,
-  Sun,
-  Moon,
   ShieldAlert,
   LayoutDashboard,
   CheckCircle,
   HelpCircle,
-  UserCheck,
-  Bell,
-  ArrowRight,
-  ExternalLink,
 } from "lucide-react";
 
 interface AppShellProps {
@@ -60,12 +54,6 @@ export default function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   // Mobile drawer open state
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  // High contrast mode
-  const [highContrast, setHighContrast] = useState(false);
-  // Font scale: 'normal' | 'large' | 'xlarge'
-  const [fontScale, setFontScale] = useState<"normal" | "large" | "xlarge">(
-    "normal"
-  );
   // Global search input
   const [globalSearch, setGlobalSearch] = useState("");
 
@@ -319,28 +307,12 @@ export default function AppShell({
     return pathname.startsWith(itemHref);
   };
 
-  // Font scale class
-  const fontClass =
-    fontScale === "large"
-      ? "text-base"
-      : fontScale === "xlarge"
-      ? "text-lg"
-      : "text-sm";
-
   return (
-    <div
-      className={`min-h-screen flex flex-col ${
-        highContrast ? "bg-black text-yellow-300" : "bg-slate-50 text-slate-900"
-      } ${fontClass}`}
-    >
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col bg-paper text-ink">
       {/* 1. TOP UTILITY BAR (No duplicate primary menu) */}
       <header
         role="banner"
-        className={`sticky top-0 z-40 border-b flex items-center justify-between px-3 md:px-4 py-2 select-none ${
-          highContrast
-            ? "bg-black border-yellow-400 text-yellow-300"
-            : "bg-white border-slate-200 text-slate-800 shadow-sm"
-        }`}
+        className="sticky top-0 md:static shrink-0 relative z-40 border-b border-slate-200 bg-white text-ink flex items-center justify-between px-3 md:px-4 py-2 select-none"
       >
         <div className="flex items-center gap-2 md:gap-3">
           {/* Mobile Drawer Toggle */}
@@ -348,7 +320,7 @@ export default function AppShell({
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="md:hidden p-1.5 rounded-md hover:bg-slate-100 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+            className="md:hidden icon-btn"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -363,7 +335,7 @@ export default function AppShell({
             aria-label={`Toggle left sidebar - currently ${
               collapsed ? "collapsed" : "expanded"
             }`}
-            className="hidden md:flex items-center justify-center w-8 h-8 rounded-md hover:bg-slate-100 text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+            className="hidden md:inline-flex icon-btn"
           >
             {collapsed ? (
               <ChevronRight className="w-4 h-4" />
@@ -375,9 +347,9 @@ export default function AppShell({
           {/* Emblem & Portal Branding */}
           <Link
             href="/"
-            className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#004B87] rounded"
+            className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand rounded"
           >
-            <div className="w-8 h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center shadow-xs flex-shrink-0">
+            <div className="emblem-plate w-8 h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center flex-shrink-0">
               <img
                 src={`${basePath}/tn-emblem.png`}
                 alt="TN Emblem"
@@ -388,10 +360,10 @@ export default function AppShell({
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-xs md:text-sm text-[#004B87] leading-tight">
+              <span className="font-bold text-xs md:text-sm text-brand leading-tight">
                 {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
               </span>
-              <span className="text-[10px] text-slate-500 hidden sm:inline leading-tight">
+              <span className="text-xs text-slate-500 hidden sm:inline leading-tight">
                 {lang === "ta"
                   ? "டிஜிட்டல் பொது சேவை தளம் 2.0"
                   : "Digital Portal 2.0 | GIGW 3.0 Verified"}
@@ -416,146 +388,31 @@ export default function AppShell({
                 ? "சேவைகள், G.O., தொடர்புகள்..."
                 : "Search services, G.O., officials..."
             }
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-50 focus:bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87] text-slate-800 placeholder-slate-400"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-paper hover:bg-white focus:bg-white border border-slate-300 rounded-md focus:outline-none text-ink placeholder-slate-400"
           />
         </form>
 
-        {/* Utility Controls: Workspace, Language, Accessibility */}
-        <div className="flex items-center gap-1.5 md:gap-2">
-          {/* Workspace Switcher */}
-          <div className="flex items-center bg-slate-100 rounded-md p-0.5 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => handleWorkspaceToggle("public")}
-              className={`px-2 py-1 text-[11px] font-medium rounded transition-colors ${
-                workspace === "public"
-                  ? "bg-white text-[#004B87] shadow-xs font-semibold"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {lang === "ta" ? "பொதுமக்கள்" : "Citizen"}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleWorkspaceToggle("official")}
-              className={`px-2 py-1 text-[11px] font-medium rounded transition-colors ${
-                workspace === "official"
-                  ? "bg-[#004B87] text-white shadow-xs font-semibold"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {lang === "ta" ? "அரசு அலுவலர்" : "Official"}
-            </button>
-          </div>
-
-          {/* Language Toggle (English default per P0) */}
-          <div className="flex items-center bg-slate-100 rounded-md p-0.5 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => handleLanguageToggle("en")}
-              className={`px-2 py-1 text-[11px] font-bold rounded transition-colors ${
-                lang === "en"
-                  ? "bg-[#004B87] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLanguageToggle("ta")}
-              className={`px-2 py-1 text-[11px] font-bold rounded transition-colors ${
-                lang === "ta"
-                  ? "bg-[#004B87] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              தமிழ்
-            </button>
-          </div>
-
-          {/* Font Size Adjustments */}
-          <div className="hidden sm:flex items-center gap-0.5 bg-slate-100 rounded-md p-0.5 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setFontScale("normal")}
-              title="Standard font size"
-              className={`w-6 h-6 flex items-center justify-center text-[11px] font-bold rounded ${
-                fontScale === "normal"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              A
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontScale("large")}
-              title="Larger font size (+10%)"
-              className={`w-6 h-6 flex items-center justify-center text-[11px] font-bold rounded ${
-                fontScale === "large"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              A+
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontScale("xlarge")}
-              title="Extra large font size (+20%)"
-              className={`w-6 h-6 flex items-center justify-center text-[11px] font-bold rounded ${
-                fontScale === "xlarge"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              A++
-            </button>
-          </div>
-
-          {/* High Contrast Toggle */}
-          <button
-            type="button"
-            onClick={() => setHighContrast(!highContrast)}
-            title="Toggle High Contrast Mode"
-            aria-label="High contrast toggle"
-            className="w-7 h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#004B87]"
-          >
-            {highContrast ? (
-              <Sun className="w-3.5 h-3.5 text-yellow-400" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 text-slate-600" />
-            )}
-          </button>
-
-          {/* Emergency 1100 Pill */}
-          <a
-            href="tel:1100"
-            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-md border border-red-200 transition-colors"
-          >
-            <PhoneCall className="w-3.5 h-3.5" />
-            <span>1100 CM Helpline</span>
-          </a>
-        </div>
+        {/* Utility Controls: Standard 5-Control Strip across entire website */}
+        <StandardHeaderControls
+          workspace={workspace}
+          onWorkspaceChange={handleWorkspaceToggle}
+          lang={lang}
+          onLanguageChange={handleLanguageToggle}
+        />
       </header>
 
-      {/* 2. BODY SHELL: Left Sidebar + Main Content */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* DESKTOP COMPACT LEFT SIDEBAR */}
+      {/* 2. BODY SHELL: Fixed Left Sidebar + Independently Scrollable Main Content */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* DESKTOP FIXED LEFT SIDEBAR */}
         <aside
           aria-label="Main Navigation"
-          className={`hidden md:flex flex-col flex-shrink-0 transition-all duration-200 border-r select-none ${
+          className={`hidden md:flex flex-col flex-shrink-0 h-full min-h-0 overflow-hidden transition-all duration-200 border-r border-slate-200 bg-white text-slate-700 select-none ${
             collapsed ? "w-[64px]" : "w-[224px]"
-          } ${
-            highContrast
-              ? "bg-black border-yellow-400 text-yellow-300"
-              : "bg-white border-slate-200 text-slate-700"
           }`}
         >
           {/* Workspace Indicator Badge */}
           <div
-            className={`px-3 py-2 border-b border-slate-100 flex items-center ${
+            className={`shrink-0 px-3 py-2 border-b border-slate-100 flex items-center ${
               collapsed ? "justify-center" : "justify-between"
             }`}
           >
@@ -566,7 +423,7 @@ export default function AppShell({
                     workspace === "official" ? "bg-amber-500" : "bg-emerald-500"
                   }`}
                 />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-bold tracking-wider text-slate-500">
                   {workspace === "official"
                     ? lang === "ta"
                       ? "அரசு பணியகம்"
@@ -587,7 +444,7 @@ export default function AppShell({
           </div>
 
           {/* Navigation Links List */}
-          <nav className="flex-1 overflow-y-auto py-2 px-1.5 space-y-1">
+          <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-2 px-1.5 space-y-1 sidebar-scroll">
             {currentNav.map((item) => {
               const active = isRouteActive(item.href, item.exact);
               const Icon = item.icon;
@@ -596,23 +453,18 @@ export default function AppShell({
                 <div key={item.href} className="space-y-0.5">
                   <Link
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     title={collapsed ? (lang === "ta" ? item.label_ta : item.label_en) : undefined}
-                    className={`flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors group relative ${
+                    className={`side-item flex items-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors group relative ${
                       active
-                        ? highContrast
-                          ? "bg-yellow-400 text-black font-bold"
-                          : "bg-blue-50 text-[#004B87] font-semibold border-l-4 border-[#004B87]"
-                        : highContrast
-                        ? "hover:bg-slate-900 text-yellow-200"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        ? "bg-brand-50 text-brand font-semibold"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-ink"
                     } ${collapsed ? "justify-center" : "gap-2.5"}`}
                   >
                     <Icon
                       className={`w-4 h-4 flex-shrink-0 ${
                         active
-                          ? highContrast
-                            ? "text-black"
-                            : "text-[#004B87]"
+                          ? "text-brand"
                           : "text-slate-400 group-hover:text-slate-600"
                       }`}
                     />
@@ -623,9 +475,9 @@ export default function AppShell({
                     )}
                     {!collapsed && item.badge && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                        className={`text-xs px-1.5 py-0.5 rounded font-bold ${
                           active
-                            ? "bg-[#004B87] text-white"
+                            ? "bg-brand text-white"
                             : "bg-slate-200 text-slate-700"
                         }`}
                       >
@@ -641,7 +493,7 @@ export default function AppShell({
                         <Link
                           key={sIdx}
                           href={sub.href}
-                          className="block px-2 py-0.5 text-[11px] text-slate-500 hover:text-[#004B87] hover:bg-slate-50 rounded transition-colors truncate"
+                          className="block px-2 py-0.5 text-xs text-slate-500 hover:text-brand hover:bg-slate-50 rounded transition-colors truncate"
                         >
                           › {lang === "ta" ? sub.label_ta : sub.label_en}
                         </Link>
@@ -655,19 +507,19 @@ export default function AppShell({
 
           {/* Sidebar Footer Info */}
           {!collapsed ? (
-            <div className="p-3 border-t border-slate-100 text-[11px] text-slate-400 bg-slate-50/50">
+            <div className="shrink-0 p-3 border-t border-slate-100 text-xs text-slate-400 bg-slate-50/50">
               <p className="font-semibold text-slate-600">
                 {lang === "ta" ? "அரசு உதவி எண்" : "Government Helpline"}
               </p>
               <p className="font-mono text-slate-700 font-bold mt-0.5">
                 1800-425-1333 / 1100
               </p>
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 TNeGA & NIC Standards
               </p>
             </div>
           ) : (
-            <div className="p-2 border-t border-slate-100 flex justify-center text-slate-400">
+            <div className="shrink-0 p-2 border-t border-slate-100 flex justify-center text-slate-400">
               <HelpCircle className="w-4 h-4" />
             </div>
           )}
@@ -683,15 +535,15 @@ export default function AppShell({
           >
             {/* Backdrop */}
             <div
-              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 bg-slate-950/60 m-fade"
               onClick={() => setMobileDrawerOpen(false)}
             />
             {/* Drawer Panel */}
-            <div className="relative w-72 max-w-[80vw] bg-white h-full flex flex-col z-10 shadow-xl">
+            <div className="relative w-72 max-w-[80vw] bg-white h-full flex flex-col z-10 border-r border-slate-200 m-sheet">
               {/* Header */}
               <div className="flex items-center justify-between p-3 border-b border-slate-200 bg-slate-50">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center">
+                  <div className="emblem-plate w-7 h-7 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center">
                     <img
                       src={`${basePath}/tn-emblem.png`}
                       alt="TN Emblem"
@@ -701,7 +553,7 @@ export default function AppShell({
                       }}
                     />
                   </div>
-                  <span className="font-bold text-sm text-[#004B87]">
+                  <span className="font-bold text-sm text-brand">
                     {lang === "ta" ? "தமிழ்நாடு அரசு 2.0" : "Govt of Tamil Nadu 2.0"}
                   </span>
                 </div>
@@ -716,27 +568,21 @@ export default function AppShell({
               </div>
 
               {/* Mobile Workspace Toggle */}
-              <div className="p-3 border-b border-slate-100 bg-slate-50/50">
-                <div className="flex items-center bg-slate-200 rounded-md p-0.5">
+              <div className="p-3 border-b border-slate-100 bg-paper">
+                <div className="seg w-full flex" role="group" aria-label="Workspace mode">
                   <button
                     type="button"
+                    aria-pressed={workspace === "public"}
                     onClick={() => handleWorkspaceToggle("public")}
-                    className={`flex-1 py-1.5 text-xs font-semibold rounded ${
-                      workspace === "public"
-                        ? "bg-white text-[#004B87] shadow-xs"
-                        : "text-slate-600"
-                    }`}
+                    className="flex-1"
                   >
                     {lang === "ta" ? "பொதுமக்கள்" : "Citizen"}
                   </button>
                   <button
                     type="button"
+                    aria-pressed={workspace === "official"}
                     onClick={() => handleWorkspaceToggle("official")}
-                    className={`flex-1 py-1.5 text-xs font-semibold rounded ${
-                      workspace === "official"
-                        ? "bg-[#004B87] text-white shadow-xs"
-                        : "text-slate-600"
-                    }`}
+                    className="flex-1"
                   >
                     {lang === "ta" ? "அரசு பணியகம்" : "Official"}
                   </button>
@@ -754,13 +600,13 @@ export default function AppShell({
                     placeholder={
                       lang === "ta" ? "தேடுக..." : "Search portal..."
                     }
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004B87]"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-paper border border-slate-300 rounded-md focus:outline-none"
                   />
                 </div>
               </form>
 
               {/* Nav Links */}
-              <nav className="flex-1 overflow-y-auto p-2 space-y-1">
+              <nav className="flex-1 overflow-y-auto p-2 space-y-1 scroll-thin">
                 {currentNav.map((item) => {
                   const active = isRouteActive(item.href, item.exact);
                   const Icon = item.icon;
@@ -768,9 +614,10 @@ export default function AppShell({
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium ${
+                      aria-current={active ? "page" : undefined}
+                      className={`side-item flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium ${
                         active
-                          ? "bg-blue-50 text-[#004B87] font-bold border-l-4 border-[#004B87]"
+                          ? "bg-brand-50 text-brand font-bold"
                           : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >
@@ -779,7 +626,7 @@ export default function AppShell({
                         <span>{lang === "ta" ? item.label_ta : item.label_en}</span>
                       </div>
                       {item.badge && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-slate-200 text-slate-700">
+                        <span className="text-xs px-1.5 py-0.5 rounded font-bold bg-slate-200 text-slate-700">
                           {item.badge}
                         </span>
                       )}
@@ -806,23 +653,20 @@ export default function AppShell({
         <main
           id="main-content"
           role="main"
-          className="flex-1 overflow-y-auto flex flex-col focus:outline-none"
+          data-enter-page=""
+          className="flex-1 min-w-0 min-h-0 md:overflow-y-auto scroll-smooth flex flex-col focus:outline-none"
         >
           {children}
 
           {/* Unified Footer */}
           <footer
             role="contentinfo"
-            className={`border-t mt-auto px-4 py-6 md:px-6 md:py-8 ${
-              highContrast
-                ? "bg-black border-yellow-400 text-yellow-300"
-                : "bg-slate-900 border-slate-800 text-slate-300"
-            }`}
+            className="surface-dark border-t-2 mt-auto px-4 py-6 md:px-6 md:py-8 bg-brand-ink border-brand text-slate-300"
           >
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-white p-0.5 flex items-center justify-center">
+                  <div className="emblem-plate w-6 h-6 rounded-full bg-white p-0.5 flex items-center justify-center">
                     <img
                       src={`${basePath}/tn-emblem.png`}
                       alt="TN Emblem"
@@ -836,18 +680,18 @@ export default function AppShell({
                     {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
                   </span>
                 </div>
-                <p className="text-slate-400 text-[11px] leading-relaxed">
+                <p className="text-slate-400 text-xs leading-relaxed">
                   {lang === "ta"
                     ? "அதிகாரப்பூர்வ டிஜிட்டல் போர்டல் 2.0. குடிமக்கள் சேவைகள், அரசாணைகள் மற்றும் தொடர்பு வழிகாட்டி."
                     : "Official Digital Gateway of Government of Tamil Nadu. Integrated citizen services, official G.O. repository, and public grievance redressal."}
                 </p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Last Updated: 17 November 2026 | Version 2.0.4-P0
                 </p>
               </div>
 
               <div>
-                <h4 className="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">
+                <h4 className="font-bold text-white mb-2 tracking-wider text-xs">
                   {lang === "ta" ? "முக்கிய சேவைகள்" : "Essential Services"}
                 </h4>
                 <ul className="space-y-1.5 text-slate-400">
@@ -875,7 +719,7 @@ export default function AppShell({
               </div>
 
               <div>
-                <h4 className="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">
+                <h4 className="font-bold text-white mb-2 tracking-wider text-xs">
                   {lang === "ta" ? "அரசு நிர்வாகம்" : "State Administration"}
                 </h4>
                 <ul className="space-y-1.5 text-slate-400">
@@ -903,23 +747,23 @@ export default function AppShell({
               </div>
 
               <div>
-                <h4 className="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">
+                <h4 className="font-bold text-white mb-2 tracking-wider text-xs">
                   {lang === "ta" ? "அவசர எண்கள்" : "Emergency Numbers"}
                 </h4>
-                <div className="grid grid-cols-2 gap-2 text-[11px]">
-                  <div className="bg-slate-800 p-2 rounded border border-slate-700">
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-white/5 p-2 rounded border border-white/10">
                     <span className="text-slate-400 block">CM Helpline</span>
                     <span className="font-bold text-white text-sm">1100</span>
                   </div>
-                  <div className="bg-slate-800 p-2 rounded border border-slate-700">
+                  <div className="bg-white/5 p-2 rounded border border-white/10">
                     <span className="text-slate-400 block">Police</span>
                     <span className="font-bold text-white text-sm">100 / 112</span>
                   </div>
-                  <div className="bg-slate-800 p-2 rounded border border-slate-700">
+                  <div className="bg-white/5 p-2 rounded border border-white/10">
                     <span className="text-slate-400 block">Fire & Rescue</span>
                     <span className="font-bold text-white text-sm">101</span>
                   </div>
-                  <div className="bg-slate-800 p-2 rounded border border-slate-700">
+                  <div className="bg-white/5 p-2 rounded border border-white/10">
                     <span className="text-slate-400 block">Ambulance</span>
                     <span className="font-bold text-white text-sm">108</span>
                   </div>
@@ -927,7 +771,7 @@ export default function AppShell({
               </div>
             </div>
 
-            <div className="max-w-7xl mx-auto mt-6 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
+            <div className="max-w-7xl mx-auto mt-6 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
               <p>
                 © 2026 Government of Tamil Nadu. All Rights Reserved. Designed & Developed per GIGW 3.0 & WCAG 2.2 AAA Guidelines.
               </p>

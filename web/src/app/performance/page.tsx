@@ -185,7 +185,7 @@ export default function PerformanceReportPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -194,7 +194,7 @@ export default function PerformanceReportPage() {
               </span>
             </div>
             <h1 className="text-lg md:text-xl font-bold text-slate-900 flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-[#004B87]" />
+              <BarChart3 className="w-5 h-5 text-brand" />
               <span>
                 {lang === "ta"
                   ? "துறைவாரியான சேவை & குறைதீர்ப்பு செயல்திறன் அறிக்கை"
@@ -216,7 +216,7 @@ export default function PerformanceReportPage() {
                 onClick={() => setViewMode("cards")}
                 className={`p-1.5 rounded text-xs font-semibold flex items-center gap-1 ${
                   viewMode === "cards"
-                    ? "bg-white text-[#004B87] shadow-xs"
+                    ? "bg-white text-brand shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
                 title="Card View"
@@ -229,7 +229,7 @@ export default function PerformanceReportPage() {
                 onClick={() => setViewMode("table")}
                 className={`p-1.5 rounded text-xs font-semibold flex items-center gap-1 ${
                   viewMode === "table"
-                    ? "bg-white text-[#004B87] shadow-xs"
+                    ? "bg-white text-brand shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
                 title="Table View"
@@ -252,73 +252,73 @@ export default function PerformanceReportPage() {
         {/* 1. STATEWIDE KPI SUMMARY CARDS (6 Metrics) */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-xs">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-slate-500 tracking-wider block">
               {lang === "ta" ? "மொத்த மனுக்கள்" : "Received"}
             </span>
             <div className="text-lg md:text-xl font-bold font-mono text-slate-900 mt-1">
               {totalReceived.toLocaleString("en-IN")}
             </div>
-            <span className="text-[10px] text-emerald-600 font-semibold mt-1 inline-block">
+            <span className="text-xs text-emerald-600 font-semibold mt-1 inline-block">
               +3.8% MoM
             </span>
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-xs">
-            <span className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-emerald-700 tracking-wider block">
               {lang === "ta" ? "தீர்வு காணப்பட்டவை" : "Resolved"}
             </span>
             <div className="text-lg md:text-xl font-bold font-mono text-emerald-700 mt-1">
               {totalResolved.toLocaleString("en-IN")}
             </div>
-            <span className="text-[10px] text-slate-500 mt-1 inline-block">
+            <span className="text-xs text-slate-500 mt-1 inline-block">
               95.1% Disposal Rate
             </span>
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-xs">
-            <span className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-amber-700 tracking-wider block">
               {lang === "ta" ? "நிலுவையில் உள்ளவை" : "Pending Queue"}
             </span>
             <div className="text-lg md:text-xl font-bold font-mono text-amber-700 mt-1">
               {totalPending.toLocaleString("en-IN")}
             </div>
-            <span className="text-[10px] text-slate-500 mt-1 inline-block">
+            <span className="text-xs text-slate-500 mt-1 inline-block">
               Within SLA window
             </span>
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-xs">
-            <span className="text-[11px] font-semibold text-red-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-red-700 tracking-wider block">
               {lang === "ta" ? "தாமதமானவை" : "SLA Overdue"}
             </span>
             <div className="text-lg md:text-xl font-bold font-mono text-red-700 mt-1">
               {totalOverdue.toLocaleString("en-IN")}
             </div>
-            <span className="text-[10px] text-red-600 font-semibold mt-1 inline-block">
+            <span className="text-xs text-red-600 font-semibold mt-1 inline-block">
               -12.4% Reductions
             </span>
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-xs">
-            <span className="text-[11px] font-semibold text-blue-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-blue-700 tracking-wider block">
               {lang === "ta" ? "சராசரி தீர்வு காலம்" : "Median SLA Time"}
             </span>
             <div className="text-lg md:text-xl font-bold font-mono text-blue-800 mt-1">
               6.1 <span className="text-xs font-normal text-slate-500">Days</span>
             </div>
-            <span className="text-[10px] text-slate-500 mt-1 inline-block">
+            <span className="text-xs text-slate-500 mt-1 inline-block">
               Benchmark: 15 Days
             </span>
           </div>
 
           <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-xs">
-            <span className="text-[11px] font-semibold text-purple-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-purple-700 tracking-wider block">
               {lang === "ta" ? "SLA இணக்கம்" : "Statewide SLA %"}
             </span>
             <div className="text-lg md:text-xl font-bold font-mono text-purple-800 mt-1">
               {overallCompliance}%
             </div>
-            <span className="text-[10px] text-emerald-600 font-semibold mt-1 inline-block">
+            <span className="text-xs text-emerald-600 font-semibold mt-1 inline-block">
               Tier-1 National Rank
             </span>
           </div>
@@ -335,7 +335,7 @@ export default function PerformanceReportPage() {
               placeholder={
                 lang === "ta" ? "துறையை தேடுக..." : "Filter by department or service..."
               }
-              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-[#004B87] focus:outline-none"
+              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-brand focus:outline-none"
             />
           </div>
 
@@ -344,7 +344,7 @@ export default function PerformanceReportPage() {
             <select
               value={selectedSort}
               onChange={(e) => setSelectedSort(e.target.value as any)}
-              className="bg-slate-50 border border-slate-300 rounded px-2 py-1 text-xs font-medium focus:ring-1 focus:ring-[#004B87]"
+              className="bg-slate-50 border border-slate-300 rounded px-2 py-1 text-xs font-medium focus:ring-1 focus:ring-brand"
             >
               <option value="sla">SLA Compliance % (Highest First)</option>
               <option value="received">Volume Received</option>
@@ -359,15 +359,15 @@ export default function PerformanceReportPage() {
             {filteredMetrics.map((dept) => (
               <div
                 key={dept.dept_id}
-                className="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-[#004B87] transition-all flex flex-col justify-between"
+                className="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs hover:border-brand transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                    <span className="font-mono text-[10px] font-bold text-slate-400">
+                    <span className="font-mono text-xs font-bold text-slate-400">
                       {dept.dept_id}
                     </span>
                     <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                      className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                         dept.sla_compliance_pct >= 95
                           ? "bg-emerald-100 text-emerald-800"
                           : "bg-blue-100 text-blue-800"
@@ -380,32 +380,32 @@ export default function PerformanceReportPage() {
                   <h3 className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
                     {lang === "ta" ? dept.name_ta : dept.name_en}
                   </h3>
-                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
+                  <p className="text-xs text-slate-500 mt-1 line-clamp-1">
                     {dept.top_service}
                   </p>
 
                   {/* Numbers Grid */}
                   <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-100 text-xs">
                     <div>
-                      <span className="text-[10px] text-slate-400 block">Received</span>
+                      <span className="text-xs text-slate-400 block">Received</span>
                       <span className="font-mono font-bold text-slate-800">
                         {dept.total_received.toLocaleString("en-IN")}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block">Resolved</span>
+                      <span className="text-xs text-slate-400 block">Resolved</span>
                       <span className="font-mono font-bold text-emerald-700">
                         {dept.total_resolved.toLocaleString("en-IN")}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block">Pending</span>
+                      <span className="text-xs text-slate-400 block">Pending</span>
                       <span className="font-mono font-bold text-amber-700">
                         {dept.total_pending.toLocaleString("en-IN")}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 block">Median Days</span>
+                      <span className="text-xs text-slate-400 block">Median Days</span>
                       <span className="font-mono font-bold text-blue-700">
                         {dept.median_resolution_days} Days
                       </span>
@@ -413,13 +413,13 @@ export default function PerformanceReportPage() {
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="text-slate-500">
                     Overdue: <strong className="text-red-700">{dept.total_overdue}</strong>
                   </span>
                   <Link
                     href={`/services?dept=${encodeURIComponent(dept.name_en)}`}
-                    className="text-[#004B87] hover:underline font-semibold flex items-center gap-0.5"
+                    className="text-brand hover:underline font-semibold flex items-center gap-0.5"
                   >
                     <span>Services</span>
                     <ArrowUpRight className="w-3 h-3" />
@@ -454,7 +454,7 @@ export default function PerformanceReportPage() {
                         <div className="font-bold text-slate-900">
                           {lang === "ta" ? dept.name_ta : dept.name_en}
                         </div>
-                        <div className="text-[11px] text-slate-400 font-mono">
+                        <div className="text-xs text-slate-400 font-mono">
                           {dept.dept_id} • {dept.top_service}
                         </div>
                       </td>
@@ -475,7 +475,7 @@ export default function PerformanceReportPage() {
                       </td>
                       <td className="py-2 px-3 text-right font-bold">
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[11px] ${
+                          className={`px-1.5 py-0.5 rounded text-xs ${
                             dept.sla_compliance_pct >= 95
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-blue-100 text-blue-800"
@@ -484,7 +484,7 @@ export default function PerformanceReportPage() {
                           {dept.sla_compliance_pct}%
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-center text-[11px] font-sans">
+                      <td className="py-2 px-3 text-center text-xs font-sans">
                         <span
                           className={
                             dept.trend.startsWith("+")

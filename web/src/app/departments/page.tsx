@@ -137,7 +137,7 @@ export default function DepartmentsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-[#004B87]">
+              <Link href="/" className="hover:text-brand">
                 {lang === "ta" ? "முகப்பு" : "Home"}
               </Link>
               <span>/</span>
@@ -149,7 +149,7 @@ export default function DepartmentsPage() {
               <h1 className="text-lg md:text-xl font-bold text-slate-900 leading-tight">
                 {lang === "ta" ? "அரசு தலைமைச் செயலகத் துறைகள் (45 துறைகள்)" : "Secretariat Departments (45 Departments)"}
               </h1>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
                 {filteredDepts.length} {lang === "ta" ? "துறைகள்" : "Departments"}
               </span>
             </div>
@@ -167,7 +167,7 @@ export default function DepartmentsPage() {
               onClick={() => setViewMode("card")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "card"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="Card View (2 Columns)"
@@ -180,7 +180,7 @@ export default function DepartmentsPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-white text-[#004B87] shadow-xs font-bold"
+                  ? "bg-white text-brand shadow-xs font-bold"
                   : "text-slate-600 hover:text-slate-900"
               }`}
               title="List View (Two Columns)"
@@ -199,7 +199,7 @@ export default function DepartmentsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={lang === "ta" ? "துறை, அமைச்சர், செயலாளர் பெயர் தேடுக..." : "Search department, minister, secretary..."}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#004B87] bg-slate-50 focus:bg-white"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand bg-slate-50 focus:bg-white"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2" />
           </div>
@@ -214,11 +214,11 @@ export default function DepartmentsPage() {
             {filteredDepts.map((dept) => (
               <div
                 key={dept.id}
-                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-[#004B87] hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
+                className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs hover:border-brand hover:shadow-sm transition-all flex flex-col justify-between gap-3 group"
               >
                 <div>
                   <div className="flex justify-between items-start gap-2 mb-2">
-                    <span className="text-[10px] font-mono font-bold uppercase text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    <span className="text-xs font-mono font-bold uppercase text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                       {dept.id}
                     </span>
                     <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
@@ -226,19 +226,19 @@ export default function DepartmentsPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#004B87] leading-tight transition-colors">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-brand leading-tight transition-colors">
                     {lang === "ta" ? dept.name_ta : dept.name_en}
                   </h3>
 
                   <div className="mt-3 space-y-2 text-xs">
                     <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 space-y-0.5">
-                      <div className="text-slate-500 font-medium text-[10px] uppercase">
+                      <div className="text-slate-500 font-medium text-xs uppercase">
                         {lang === "ta" ? "துறை அமைச்சர்:" : "Minister in-charge:"}
                       </div>
                       <div className="font-bold text-slate-800 text-xs">{lang === "ta" ? dept.minister_ta : dept.minister_en}</div>
                     </div>
                     <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 space-y-0.5">
-                      <div className="text-slate-500 font-medium text-[10px] uppercase">
+                      <div className="text-slate-500 font-medium text-xs uppercase">
                         {lang === "ta" ? "அரசு செயலாளர்:" : "Secretary to Government:"}
                       </div>
                       <div className="font-bold text-slate-800 text-xs">{lang === "ta" ? dept.secretary_ta : dept.secretary_en}</div>
@@ -264,7 +264,7 @@ export default function DepartmentsPage() {
                 <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
                   <Link
                     href={`/contact-directory?dept=${encodeURIComponent(dept.name_en)}`}
-                    className="text-xs font-bold text-[#004B87] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-brand hover:underline flex items-center gap-1"
                   >
                     <span>{lang === "ta" ? "அதிகாரிகள் பட்டியல்" : "View Officers"}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -286,21 +286,21 @@ export default function DepartmentsPage() {
             {filteredDepts.map((dept) => (
               <div
                 key={dept.id}
-                className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-[#004B87] transition-all flex items-center justify-between gap-3 group"
+                className="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs hover:border-brand transition-all flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-mono font-bold text-blue-800 bg-blue-50 border border-blue-200 px-1.5 py-0.2 rounded shrink-0">
+                    <span className="text-xs font-mono font-bold text-blue-800 bg-blue-50 border border-blue-200 px-1.5 py-0.2 rounded shrink-0">
                       {dept.id}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-semibold shrink-0">
+                    <span className="text-xs text-slate-400 font-semibold shrink-0">
                       {dept.service_count} services
                     </span>
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#004B87] truncate">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand truncate">
                     {lang === "ta" ? dept.name_ta : dept.name_en}
                   </h3>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-xs text-slate-500 truncate">
                     {lang === "ta" ? dept.minister_ta : dept.minister_en} | {lang === "ta" ? dept.secretary_ta : dept.secretary_en}
                   </p>
                 </div>
@@ -308,7 +308,7 @@ export default function DepartmentsPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   <Link
                     href={`/contact-directory?dept=${encodeURIComponent(dept.name_en)}`}
-                    className="text-xs font-bold text-[#004B87] hover:underline whitespace-nowrap"
+                    className="text-xs font-bold text-brand hover:underline whitespace-nowrap"
                   >
                     Officers →
                   </Link>
@@ -321,8 +321,8 @@ export default function DepartmentsPage() {
         <div className="mt-8 pt-6 border-t border-slate-200">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#087F8C]" />
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-brand" />
                 <span>{lang === "ta" ? "அரசுத் துறை அதிகாரப்பூர்வ வலைத்தளங்கள் (42)" : "Official Government Department Web Profiles (42)"}</span>
               </h2>
               <p className="text-xs text-slate-500">
@@ -331,7 +331,7 @@ export default function DepartmentsPage() {
                   : "Direct links to all official Secretariat department portals and citizen charters"}
               </p>
             </div>
-            <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded">
+            <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded">
               tn.gov.in verified
             </span>
           </div>
@@ -343,13 +343,13 @@ export default function DepartmentsPage() {
                 href={`https://www.tn.gov.in/dept_profile.php?dep_id=${dept.dep_id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#087F8C] hover:bg-sky-50 text-slate-800 hover:text-[#173B63] transition-colors group shadow-2xs"
+                className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-white hover:border-brand hover:bg-sky-50 text-slate-800 hover:text-brand-deep transition-colors group shadow-2xs"
               >
                 <div className="flex items-center gap-2 min-w-0 pr-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#087F8C] shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" />
                   <span className="font-semibold truncate">{dept.name}</span>
                 </div>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#087F8C] shrink-0" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand shrink-0" />
               </a>
             ))}
           </div>

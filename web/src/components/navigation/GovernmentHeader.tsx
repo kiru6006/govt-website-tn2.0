@@ -8,18 +8,9 @@ import {
   Menu,
   X,
   ChevronDown,
-  Building2,
-  FileText,
-  Users,
-  Award,
-  FileCheck2,
   PhoneCall,
-  GraduationCap,
-  Briefcase,
-  MapPin,
   ExternalLink,
-  ShieldAlert,
-  Compass,
+  ArrowRight,
 } from "lucide-react";
 import { PRIMARY_NAVIGATION, QUICK_ACCESS_ITEMS } from "@/data/navigation";
 import CONTACT_SUBCATEGORIES from "@/data/contacts_subcategories.json";
@@ -27,25 +18,19 @@ import DEPARTMENTS_CATALOG from "@/data/departments_catalog.json";
 
 interface GovernmentHeaderProps {
   lang: "ta" | "en";
-  highContrast: boolean;
   onSearch?: (query: string) => void;
   isHomepage?: boolean;
 }
 
-const quickIconMap: Record<string, any> = {
-  FileText,
-  MapPin,
-  GraduationCap,
-  Briefcase,
-  Award,
-  PhoneCall,
-  FileCheck2,
-  ShieldAlert,
+const quickStripTamilLabels: Record<string, string> = {
+  "qa-cert": "சான்றிதழ்கள்",
+  "qa-land": "நில ஆவணங்கள்",
+  "qa-scholarships": "உதவித்தொகை",
+  "qa-employment": "வேலைவாய்ப்பு",
 };
 
 export default function GovernmentHeader({
   lang,
-  highContrast,
   onSearch,
   isHomepage = false,
 }: GovernmentHeaderProps) {
@@ -106,112 +91,77 @@ export default function GovernmentHeader({
     }
   };
 
-  const navyColor = highContrast ? "#000000" : "#173B63";
-  const tealColor = highContrast ? "#ffff00" : "#087F8C";
-
   return (
-    <div ref={headerRef} className="w-full relative bg-white border-b border-slate-200 shadow-xs z-30">
-      {/* =========================================================================
-          MAIN HEADER: EMBLEM, IDENTITY & DYNAMIC CONTENT AREA
-          - Homepage: Shows Quick Access items + Contacts & Departments dropdowns (no duplicate search)
-          - Sub-pages: Shows prominent search bar + direct action buttons
-          ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row justify-between items-center gap-3 sm:gap-4 max-w-full">
-        {/* Government Identity Branding */}
-        <div className="flex items-center justify-between w-full lg:w-auto gap-3 min-w-0">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-[#173B63] rounded-lg p-0.5 min-w-0"
-          >
-            {/* Official Tamil Nadu Government Emblem */}
-            <div className="relative w-11 h-11 sm:w-13 sm:h-13 shrink-0 flex items-center justify-center p-0.5 bg-white rounded-full border border-slate-200 shadow-xs">
-              <img
-                src={`${basePath}/tn-emblem.png`}
-                alt={lang === "ta" ? "தமிழ்நாடு அரசு சின்னம்" : "Government of Tamil Nadu Emblem"}
-                className="w-full h-full object-contain transition-transform group-hover:scale-105"
-                onError={(e) => {
-                  if (!e.currentTarget.src.endsWith("/tn-emblem.png")) {
-                    e.currentTarget.src = "/tn-emblem.png";
-                  }
-                }}
-              />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 leading-tight truncate">
-                {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
-              </h1>
-              <p className="text-[11px] sm:text-xs font-semibold text-[#173B63] leading-snug truncate">
-                {lang === "ta" ? "ஒருங்கிணைந்த டிஜிட்டல் தளம் 2.0" : "Unified Digital Portal 2.0"}
-              </p>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium hidden sm:block truncate">
-                {lang === "ta" ? "பொதுமக்கள் சேவை & அரசு தொடர்பு கையேடு" : "Citizen Services & Administrative Directory"}
-              </p>
-            </div>
-          </Link>
-
-          {/* Mobile Drawer Trigger */}
-          <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden shrink-0">
-            <Link
-              href="/services"
-              className="px-2.5 py-1 text-xs font-bold rounded bg-[#E9F2F7] text-[#173B63] border border-slate-300"
-            >
-              {lang === "ta" ? "சேவைகள்" : "Services"}
-            </Link>
+    <div ref={headerRef} className={`w-full relative z-30 ${isHomepage ? "bg-white" : "bg-white border-b border-slate-200"}`}>
+      {isHomepage ? (
+        /* HOMEPAGE: Gazette index — numbered services, then one ink directory capsule */
+        <div className="relative w-full border-b border-slate-200">
+          <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-marigold" aria-hidden="true" />
+          <div className="flex h-12 w-full items-center justify-center px-3 md:px-4 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+          <div className="flex w-full max-lg:justify-between lg:w-auto items-center gap-4 sm:gap-5 flex-nowrap">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-[#173B63]"
+              className="lg:hidden inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-drawer"
               aria-label={lang === "ta" ? "முழு மெனுவை திறக்க" : "Open Navigation Menu"}
             >
-              <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
-              <span className="text-xs font-bold">{lang === "ta" ? "மெனு" : "Menu"}</span>
+              <Menu className="w-4 h-4 text-white" />
+              <span>{lang === "ta" ? "மெனு" : "Menu"}</span>
             </button>
+
+            <nav
+              aria-label={lang === "ta" ? "அடிக்கடி பயன்படும் சேவைகள்" : "Often used services"}
+              className="hidden lg:flex items-center min-w-0 flex-nowrap"
+            >
+              {QUICK_ACCESS_ITEMS.slice(0, 4).map((item, index) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  title={lang === "ta" ? item.title_ta : item.title_en}
+                  className="group inline-flex items-center gap-2 h-12 px-2.5 text-ink hover:text-brand border-b-2 border-transparent hover:border-marigold font-medium text-[13px] leading-none whitespace-nowrap shrink-0"
+                >
+                  <span className="font-mono text-[11px] tabular-nums tracking-tight text-marigold">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{lang === "ta" ? (quickStripTamilLabels[item.id] ?? item.title_ta) : item.title_en}</span>
+                </Link>
+              ))}
+              <span className="h-4 w-px bg-slate-200 mx-2 shrink-0" aria-hidden="true" />
+              <Link
+                href="/assisted"
+                title={lang === "ta" ? "இ-சேவை உதவியாளர்" : "e-Sevai Kiosk"}
+                className="inline-flex items-center gap-2 h-8 px-2.5 rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold text-[13px] leading-none whitespace-nowrap shrink-0"
+              >
+                <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-500 shrink-0" aria-hidden="true" />
+                <span>{lang === "ta" ? "இ-சேவை மையம்" : "e-Sevai Kiosk"}</span>
+              </Link>
+            </nav>
           </div>
-        </div>
 
-        {/* =========================================================================
-            HEADER RIGHT CONTENT AREA:
-            HOMEPAGE vs SUBPAGE CONDITIONAL RENDERING
-            ========================================================================= */}
-        {isHomepage ? (
-          /* HOMEPAGE: No duplicate search. Quick Access buttons + Contacts & Departments Dropdowns */
-          <div className="w-full lg:w-auto flex-1 flex flex-wrap items-center justify-end gap-2 text-xs">
-            {/* Quick Access Menu Items Strip */}
-            <div className="hidden xl:flex items-center gap-1.5 mr-1 overflow-x-auto">
-              {QUICK_ACCESS_ITEMS.slice(0, 4).map((item) => {
-                const IconComp = quickIconMap[item.iconName] || FileText;
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-[#173B63] border border-slate-200 font-medium text-[11px] whitespace-nowrap transition-colors"
-                  >
-                    <IconComp className="w-3 h-3 text-[#087F8C]" />
-                    <span>{lang === "ta" ? item.title_ta : item.title_en}</span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* In-Page Sections Dropdown: Direct Navigation to Homepage Sections */}
-            <div ref={sectionsRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setSectionsDropdownOpen(!sectionsDropdownOpen);
-                  setContactsDropdownOpen(false);
-                  setDepartmentsDropdownOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-[#173B63]"
+          <div className="flex flex-nowrap items-center gap-2 shrink-0">
+            {/* Ink directory capsule: three menus, then the marigold action */}
+            <div className="inline-flex items-stretch h-8 rounded-md bg-brand-ink text-white">
+              {/* In-Page Sections Dropdown: Direct Navigation to Homepage Sections */}
+              <div ref={sectionsRef} className="relative hidden h-full sm:block">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSectionsDropdownOpen(!sectionsDropdownOpen);
+                    setContactsDropdownOpen(false);
+                    setDepartmentsDropdownOpen(false);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 h-full px-3 rounded-l-md font-medium text-[13px] leading-none whitespace-nowrap ${
+                    sectionsDropdownOpen ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
                 aria-expanded={sectionsDropdownOpen}
                 aria-haspopup="true"
               >
-                <Compass className="w-3.5 h-3.5 text-slate-600" />
                 <span>{lang === "ta" ? "பிரிவுகள்" : "Sections"}</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-500 transition-transform ${
+                  className={`w-3.5 h-3.5 text-white/50 transition-transform ${
                     sectionsDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -219,135 +169,135 @@ export default function GovernmentHeader({
 
               {sectionsDropdownOpen && (
                 <div
-                  className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-lg shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 max-h-96 overflow-y-auto"
+                  className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-xl border border-slate-300 py-2 z-50 m-panel max-h-96 overflow-y-auto scroll-thin"
                   role="menu"
                 >
                   <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <span className="text-xs font-bold tracking-wider text-slate-700">
                       {lang === "ta" ? "முகப்பு பக்கப் பிரிவுகள்" : "Homepage Sections Navigation"}
                     </span>
                   </div>
                   <div className="p-2 space-y-2.5 text-xs">
                     {/* Citizen Services Domain */}
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#087F8C] block px-2 pb-1">
+                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
                         {lang === "ta" ? "பொதுமக்கள் சேவைகள்" : "Citizen Services"}
                       </span>
                       <div className="space-y-0.5">
                         <a
                           href="#popular-services"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "விரைவு சேவைகள்" : "Popular Services"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#popular-services</span>
+                          <span className="text-xs text-slate-400 font-mono">#popular-services</span>
                         </a>
                         <a
                           href="#services-by-category"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "14 முதன்மை சேவைப் பிரிவுகள்" : "14 Service Categories"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#services-by-category</span>
+                          <span className="text-xs text-slate-400 font-mono">#services-by-category</span>
                         </a>
                         <a
                           href="#service-action-panel"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "நேரடி சேவை பலகை (AP Pattern)" : "Service Action Panel"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#service-action-panel</span>
+                          <span className="text-xs text-slate-400 font-mono">#service-action-panel</span>
                         </a>
                         <a
                           href="#life-situations"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "வாழ்க்கை சூழல் சேவைகள்" : "Life Situation Discovery"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#life-situations</span>
+                          <span className="text-xs text-slate-400 font-mono">#life-situations</span>
                         </a>
                       </div>
                     </div>
 
                     {/* Schemes & Portals */}
                     <div className="pt-1 border-t border-slate-100">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#087F8C] block px-2 pb-1">
+                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
                         {lang === "ta" ? "நலத்திட்டங்கள் & போர்டல்கள்" : "Schemes & Portals"}
                       </span>
                       <div className="space-y-0.5">
                         <a
                           href="#welfare-schemes"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "முக்கிய நலத்திட்டங்கள்" : "Welfare & Benefits"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#welfare-schemes</span>
+                          <span className="text-xs text-slate-400 font-mono">#welfare-schemes</span>
                         </a>
                         <a
                           href="#egov-portals"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "டிஜிட்டல் மின்-ஆளுமை தளங்கள்" : "e-Gov Portal Directory"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#egov-portals</span>
+                          <span className="text-xs text-slate-400 font-mono">#egov-portals</span>
                         </a>
                       </div>
                     </div>
 
                     {/* Administration & Directory */}
                     <div className="pt-1 border-t border-slate-100">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#087F8C] block px-2 pb-1">
+                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
                         {lang === "ta" ? "நிர்வாகம் & தொடர்புகள்" : "Administration & Directory"}
                       </span>
                       <div className="space-y-0.5">
                         <a
                           href="#governance-admin"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "அரசியலமைப்பு தூண்கள்" : "Constitutional Governance"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#governance-admin</span>
+                          <span className="text-xs text-slate-400 font-mono">#governance-admin</span>
                         </a>
                         <a
                           href="#contact-directory-preview"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "அரசு தொடர்பு கையேடு" : "Contact Directory Preview"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#contact-directory-preview</span>
+                          <span className="text-xs text-slate-400 font-mono">#contact-directory-preview</span>
                         </a>
                         <a
                           href="#districts-departments"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "38 மாவட்டங்கள் வழிகாட்டி" : "38 Districts & Departments"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#districts-departments</span>
+                          <span className="text-xs text-slate-400 font-mono">#districts-departments</span>
                         </a>
                       </div>
                     </div>
 
                     {/* Notices & Helplines */}
                     <div className="pt-1 border-t border-slate-100">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#087F8C] block px-2 pb-1">
+                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
                         {lang === "ta" ? "அரசாணைகள் & அவசர உதவி" : "Notices & Helplines"}
                       </span>
                       <div className="space-y-0.5">
                         <a
                           href="#orders-notices"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "அரசாணைகள் பலகை" : "Government Orders & Notices"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#orders-notices</span>
+                          <span className="text-xs text-slate-400 font-mono">#orders-notices</span>
                         </a>
                         <a
                           href="#announcements"
                           onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-[#173B63] rounded font-medium transition-colors"
+                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
                         >
                           <span>{lang === "ta" ? "ஆட்சேர்ப்பு & செய்திகள்" : "Jobs & Announcements"}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">#announcements</span>
+                          <span className="text-xs text-slate-400 font-mono">#announcements</span>
                         </a>
                         <a
                           href="#emergency-help"
@@ -355,7 +305,7 @@ export default function GovernmentHeader({
                           className="flex items-center justify-between px-2.5 py-1 text-red-700 hover:bg-red-50 rounded font-bold transition-colors"
                         >
                           <span>{lang === "ta" ? "24x7 அவசர உதவி எண்கள்" : "24x7 Emergency Helplines"}</span>
-                          <span className="text-[10px] text-red-500 font-mono">#emergency-help</span>
+                          <span className="text-xs text-red-500 font-mono">#emergency-help</span>
                         </a>
                       </div>
                     </div>
@@ -364,22 +314,24 @@ export default function GovernmentHeader({
               )}
             </div>
 
-            {/* Contacts Dropdown (Benchmark 16 Subcategories from reference screenshot) */}
-            <div ref={contactsRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setContactsDropdownOpen(!contactsDropdownOpen);
-                  setDepartmentsDropdownOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#087F8C] hover:bg-[#06626c] text-white font-bold text-xs shadow-2xs border border-[#06626c] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#087F8C]"
+              {/* Contacts Dropdown (Benchmark 16 Subcategories from reference screenshot) */}
+              <div ref={contactsRef} className="relative hidden h-full sm:block">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setContactsDropdownOpen(!contactsDropdownOpen);
+                    setDepartmentsDropdownOpen(false);
+                    setSectionsDropdownOpen(false);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 h-full px-3 border-l border-white/15 font-medium text-[13px] leading-none whitespace-nowrap ${
+                    contactsDropdownOpen ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
                 aria-expanded={contactsDropdownOpen}
                 aria-haspopup="true"
               >
-                <Users className="w-3.5 h-3.5" />
                 <span>{lang === "ta" ? "தொடர்புகள்" : "Contacts"}</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${
+                  className={`w-3.5 h-3.5 text-white/50 transition-transform ${
                     contactsDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -387,17 +339,17 @@ export default function GovernmentHeader({
 
               {contactsDropdownOpen && (
                 <div
-                  className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-lg shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150 max-h-96 overflow-y-auto"
+                  className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-xl border border-slate-300 py-1.5 z-50 m-panel max-h-96 overflow-y-auto scroll-thin"
                   role="menu"
                 >
                   <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <span className="text-xs font-bold tracking-wider text-slate-500">
                       {lang === "ta" ? "அரசு தொடர்பு வழிகாட்டி" : "Official Directory"}
                     </span>
                     <Link
                       href="/contact-directory"
                       onClick={() => setContactsDropdownOpen(false)}
-                      className="text-[11px] font-bold text-[#087F8C] hover:underline"
+                      className="text-xs font-bold text-brand hover:underline"
                     >
                       {lang === "ta" ? "அனைத்தும் →" : "View All →"}
                     </Link>
@@ -408,13 +360,13 @@ export default function GovernmentHeader({
                         key={cat.id}
                         href={`/contact-directory?subcat=${cat.id}`}
                         onClick={() => setContactsDropdownOpen(false)}
-                        className="flex items-center justify-between px-3.5 py-1.5 text-xs text-[#173B63] hover:bg-sky-50 hover:text-[#087F8C] font-semibold transition-colors"
+                        className="flex items-center justify-between px-3.5 py-1.5 text-xs text-brand-deep hover:bg-sky-50 hover:text-brand font-semibold transition-colors"
                         role="menuitem"
                       >
                         <span className="truncate">
                           {lang === "ta" ? cat.label_ta : cat.label_en}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono ml-2 shrink-0">
+                        <span className="text-xs text-slate-400 font-mono ml-2 shrink-0">
                           {cat.count}
                         </span>
                       </Link>
@@ -424,25 +376,25 @@ export default function GovernmentHeader({
               )}
             </div>
 
-            {/* Departments Dropdown (42 Official Departments Catalog) */}
-            <div ref={departmentsRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setDepartmentsDropdownOpen(!departmentsDropdownOpen);
-                  setContactsDropdownOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-[#173B63]"
-                aria-expanded={departmentsDropdownOpen}
-                aria-haspopup="true"
-              >
-                <Building2 className="w-3.5 h-3.5 text-slate-600" />
-                <span>{lang === "ta" ? "துறைகள்" : "Departments"}</span>
-                <span className="text-[10px] px-1 bg-slate-200 text-slate-700 rounded font-mono">
-                  42
-                </span>
+              {/* Departments Dropdown (42 Official Departments Catalog) */}
+              <div ref={departmentsRef} className="relative hidden h-full sm:block">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDepartmentsDropdownOpen(!departmentsDropdownOpen);
+                    setContactsDropdownOpen(false);
+                    setSectionsDropdownOpen(false);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 h-full px-3 border-l border-white/15 font-medium text-[13px] leading-none whitespace-nowrap ${
+                    departmentsDropdownOpen ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
+                  aria-expanded={departmentsDropdownOpen}
+                  aria-haspopup="true"
+                >
+                  <span>{lang === "ta" ? "துறைகள்" : "Departments"}</span>
+                  <span className="font-mono text-[11px] tabular-nums text-marigold">42</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-500 transition-transform ${
+                  className={`w-3.5 h-3.5 text-white/50 transition-transform ${
                     departmentsDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -450,17 +402,17 @@ export default function GovernmentHeader({
 
               {departmentsDropdownOpen && (
                 <div
-                  className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-lg shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150 max-h-96 overflow-y-auto"
+                  className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-xl border border-slate-300 py-1.5 z-50 m-panel max-h-96 overflow-y-auto scroll-thin"
                   role="menu"
                 >
                   <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <span className="text-xs font-bold tracking-wider text-slate-700">
                       {lang === "ta" ? "அரசுத் துறைகள் (42)" : "Government Departments (42)"}
                     </span>
                     <Link
                       href="/departments"
                       onClick={() => setDepartmentsDropdownOpen(false)}
-                      className="text-[11px] font-bold text-[#087F8C] hover:underline"
+                      className="text-xs font-bold text-brand hover:underline"
                     >
                       {lang === "ta" ? "அனைத்து துறைகள் →" : "All Departments →"}
                     </Link>
@@ -473,28 +425,61 @@ export default function GovernmentHeader({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setDepartmentsDropdownOpen(false)}
-                        className="flex items-center justify-between px-3.5 py-1.5 text-xs text-slate-700 hover:bg-sky-50 hover:text-[#173B63] transition-colors group"
+                        className="flex items-center justify-between px-3.5 py-1.5 text-xs text-slate-700 hover:bg-sky-50 hover:text-brand-deep transition-colors group"
                         role="menuitem"
                       >
                         <span className="truncate pr-2">{dept.name}</span>
-                        <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-[#087F8C] shrink-0" />
+                        <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-brand shrink-0" />
                       </a>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
+              </div>
 
-            {/* Direct All Services CTA Button */}
+              <Link
+                href="/services"
+                className="group inline-flex items-center justify-center gap-1.5 h-full px-3 rounded-md sm:rounded-l-none sm:rounded-r-md bg-marigold text-ink hover:bg-[#e0a400] font-semibold text-[13px] leading-none whitespace-nowrap shrink-0"
+              >
+                <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      ) : (
+        /* SUB-PAGES: Full branding + prominent search box */
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row justify-between items-center gap-3 sm:gap-4 max-w-full">
+          <div className="flex items-center justify-between w-full lg:w-auto gap-3 min-w-0">
             <Link
-              href="/services"
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-[#173B63] hover:bg-[#102a47] rounded-lg shadow-2xs whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#173B63]"
+              href="/"
+              className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-brand rounded-lg p-0.5 min-w-0"
             >
-              <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
+              <div className="emblem-plate relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center p-0.5 bg-white rounded-full border border-slate-200">
+                <img
+                  src={`${basePath}/tn-emblem.png`}
+                  alt={lang === "ta" ? "தமிழ்நாடு அரசு சின்னம்" : "Government of Tamil Nadu Emblem"}
+                  className="w-full h-full object-contain transition-transform group-hover:scale-105"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith("/tn-emblem.png")) {
+                      e.currentTarget.src = "/tn-emblem.png";
+                    }
+                  }}
+                />
+              </div>
+              <div className="min-w-0">
+                <span className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-ink leading-tight truncate block">
+                  {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
+                </span>
+                <p className="text-xs font-semibold text-brand leading-snug truncate">
+                  {lang === "ta" ? "ஒருங்கிணைந்த டிஜிட்டல் தளம் 2.0" : "Unified Digital Portal 2.0"}
+                </p>
+              </div>
             </Link>
           </div>
-        ) : (
-          /* SUB-PAGES: Top header search box is prominently available */
+
           <div className="w-full lg:w-auto flex-1 max-w-xl flex items-center gap-2">
             <form
               onSubmit={handleSearchSubmit}
@@ -511,12 +496,12 @@ export default function GovernmentHeader({
                     ? "சேவை, சான்றிதழ், அரசாணை, அதிகாரி தேடுக..."
                     : "Search service, certificate, G.O., officer..."
                 }
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-300 focus:border-[#173B63] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#173B63] transition-all"
+                className="w-full pl-9 pr-20 py-1.5 text-xs bg-paper focus:bg-white border border-slate-300 rounded-lg focus:outline-none"
                 aria-label="Global Search"
               />
               <button
                 type="submit"
-                className="absolute right-1 px-2.5 py-1 text-[11px] font-bold text-white bg-[#173B63] hover:bg-[#102a47] rounded transition-colors"
+                className="absolute right-1 px-2.5 py-1 text-xs font-semibold text-white bg-brand hover:bg-brand-hover rounded-md transition-colors"
               >
                 {lang === "ta" ? "தேடு" : "Search"}
               </button>
@@ -524,13 +509,13 @@ export default function GovernmentHeader({
 
             <Link
               href="/services"
-              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-[#087F8C] hover:bg-[#06626c] rounded-lg shadow-2xs whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-[#173B63]"
+              className="hidden sm:inline-flex btn btn--primary btn--sm"
             >
               <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
             </Link>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* =========================================================================
           MOBILE NAVIGATION DRAWER
@@ -540,13 +525,13 @@ export default function GovernmentHeader({
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Navigation Drawer"
-          className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-start animate-in fade-in duration-150"
+          className="lg:hidden fixed inset-0 z-50 bg-slate-950/60 flex flex-col justify-start m-fade"
         >
-          <div className="w-full max-w-sm bg-white h-full shadow-2xl flex flex-col overflow-y-auto">
+          <div className="w-full max-w-sm bg-white h-full border-r border-slate-200 flex flex-col overflow-y-auto m-sheet scroll-thin">
             {/* Drawer Header */}
             <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-white p-0.5 border border-slate-200 flex items-center justify-center">
+                <div className="emblem-plate w-8 h-8 rounded-full bg-white p-0.5 border border-slate-200 flex items-center justify-center">
                   <img
                     src={`${basePath}/tn-emblem.png`}
                     alt="TN Emblem"
@@ -556,14 +541,14 @@ export default function GovernmentHeader({
                     }}
                   />
                 </div>
-                <span className="font-extrabold text-sm text-slate-900">
+                <span className="font-bold text-sm text-slate-900">
                   {lang === "ta" ? "தமிழ்நாடு அரசு 2.0" : "Govt of Tamil Nadu 2.0"}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-[#173B63]"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-deep"
                 aria-label="Close Mobile Menu"
               >
                 <X className="w-5 h-5" />
@@ -590,7 +575,7 @@ export default function GovernmentHeader({
                       onClick={() =>
                         setExpandedMobileCategory(isExpanded ? null : nav.id)
                       }
-                      className="w-full flex justify-between items-center p-3 text-left bg-slate-50 hover:bg-slate-100 font-bold text-xs uppercase tracking-wide text-slate-800"
+                      className="w-full flex justify-between items-center p-3 text-left bg-slate-50 hover:bg-slate-100 font-bold text-xs tracking-wide text-slate-800"
                       aria-expanded={isExpanded}
                     >
                       <span>{lang === "ta" ? nav.label_ta : nav.label_en}</span>
@@ -605,7 +590,7 @@ export default function GovernmentHeader({
                       <div className="p-3 bg-white space-y-4 border-t border-slate-200 text-xs">
                         {nav.groups.map((grp) => (
                           <div key={grp.group_id} className="space-y-1.5">
-                            <span className="font-bold text-[#173B63] block text-[11px] uppercase tracking-wider">
+                            <span className="font-bold text-brand-deep block text-xs tracking-wider">
                               {lang === "ta" ? grp.group_title_ta : grp.group_title_en}
                             </span>
                             <ul className="space-y-1 pl-2 border-l border-slate-200">
@@ -614,7 +599,7 @@ export default function GovernmentHeader({
                                   <Link
                                     href={item.href}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="block py-1 text-slate-600 hover:text-[#173B63] font-medium"
+                                    className="block py-1 text-slate-600 hover:text-brand-deep font-medium"
                                   >
                                     {lang === "ta" ? item.title_ta : item.title_en}
                                   </Link>
@@ -627,7 +612,7 @@ export default function GovernmentHeader({
                           <Link
                             href={nav.href}
                             onClick={() => setMobileMenuOpen(false)}
-                            className="font-bold text-xs text-[#087F8C] block"
+                            className="font-bold text-xs text-brand block"
                           >
                             {lang === "ta"
                               ? `${nav.label_ta} முழு விவரம் →`
@@ -669,9 +654,9 @@ export default function GovernmentHeader({
                   </a>
                   <a
                     href="tel:181"
-                    className="flex items-center gap-1.5 p-2 rounded bg-purple-50 text-purple-900 border border-purple-200 font-bold"
+                    className="flex items-center gap-1.5 p-2 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-bold"
                   >
-                    <PhoneCall className="w-3.5 h-3.5 text-purple-700" />
+                    <PhoneCall className="w-3.5 h-3.5 text-amber-700" />
                     <span>181 Women</span>
                   </a>
                 </div>
