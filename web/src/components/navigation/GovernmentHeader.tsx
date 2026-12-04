@@ -11,6 +11,8 @@ import {
   PhoneCall,
   ExternalLink,
   ArrowRight,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { PRIMARY_NAVIGATION, QUICK_ACCESS_ITEMS } from "@/data/navigation";
 import CONTACT_SUBCATEGORIES from "@/data/contacts_subcategories.json";
@@ -20,6 +22,8 @@ interface GovernmentHeaderProps {
   lang: "ta" | "en";
   onSearch?: (query: string) => void;
   isHomepage?: boolean;
+  sidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
 }
 
 const quickStripTamilLabels: Record<string, string> = {
@@ -29,10 +33,60 @@ const quickStripTamilLabels: Record<string, string> = {
   "qa-employment": "வேலைவாய்ப்பு",
 };
 
+const HOMEPAGE_SECTION_GROUPS: Array<{
+  id: string;
+  title_en: string;
+  title_ta: string;
+  items: Array<{ href: string; label_en: string; label_ta: string; isEmergency?: boolean }>;
+}> = [
+  {
+    id: "grp-services",
+    title_en: "Citizen Services",
+    title_ta: "பொதுமக்கள் சேவைகள்",
+    items: [
+      { href: "#popular-services", label_en: "Popular Services", label_ta: "விரைவு சேவைகள்" },
+      { href: "#services-by-category", label_en: "14 Service Categories", label_ta: "14 முதன்மை சேவைப் பிரிவுகள்" },
+      { href: "#service-action-panel", label_en: "Service Action Panel", label_ta: "நேரடி சேவை பலகை (AP Pattern)" },
+      { href: "#life-situations", label_en: "Life Situation Discovery", label_ta: "வாழ்க்கை சூழல் சேவைகள்" },
+    ],
+  },
+  {
+    id: "grp-schemes",
+    title_en: "Schemes & Portals",
+    title_ta: "நலத்திட்டங்கள் & போர்டல்கள்",
+    items: [
+      { href: "#welfare-schemes", label_en: "Welfare & Benefits", label_ta: "முக்கிய நலத்திட்டங்கள்" },
+      { href: "#egov-portals", label_en: "e-Gov Portal Directory", label_ta: "டிஜிட்டல் மின்-ஆளுமை தளங்கள்" },
+    ],
+  },
+  {
+    id: "grp-admin",
+    title_en: "Administration & Directory",
+    title_ta: "நிர்வாகம் & தொடர்புகள்",
+    items: [
+      { href: "#governance-admin", label_en: "Constitutional Governance", label_ta: "அரசியலமைப்பு தூண்கள்" },
+      { href: "#contact-directory-preview", label_en: "Contact Directory Preview", label_ta: "அரசு தொடர்பு கையேடு" },
+      { href: "#districts-departments", label_en: "38 Districts & Departments", label_ta: "38 மாவட்டங்கள் வழிகாட்டி" },
+    ],
+  },
+  {
+    id: "grp-notices",
+    title_en: "Notices & Helplines",
+    title_ta: "அரசாணைகள் & அவசர உதவி",
+    items: [
+      { href: "#orders-notices", label_en: "Government Orders & Notices", label_ta: "அரசாணைகள் பலகை" },
+      { href: "#announcements", label_en: "Jobs & Announcements", label_ta: "ஆட்சேர்ப்பு & செய்திகள்" },
+      { href: "#emergency-help", label_en: "24x7 Emergency Helplines", label_ta: "24x7 அவசர உதவி எண்கள்", isEmergency: true },
+    ],
+  },
+];
+
 export default function GovernmentHeader({
   lang,
   onSearch,
   isHomepage = false,
+  sidebarCollapsed = false,
+  onToggleSidebar,
 }: GovernmentHeaderProps) {
   const router = useRouter();
   const [headerSearch, setHeaderSearch] = useState("");
@@ -41,6 +95,9 @@ export default function GovernmentHeader({
   const [contactsDropdownOpen, setContactsDropdownOpen] = useState(false);
   const [departmentsDropdownOpen, setDepartmentsDropdownOpen] = useState(false);
   const [sectionsDropdownOpen, setSectionsDropdownOpen] = useState(false);
+  const [sectionsQuery, setSectionsQuery] = useState("");
+  const [contactsQuery, setContactsQuery] = useState("");
+  const [departmentsQuery, setDepartmentsQuery] = useState("");
 
   const headerRef = useRef<HTMLDivElement>(null);
   const contactsRef = useRef<HTMLDivElement>(null);
@@ -49,17 +106,29 @@ export default function GovernmentHeader({
 
   const basePath = process.env.NODE_ENV === "production" ? (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0") : "";
 
+  const closeAllDropdowns = () => {
+    setContactsDropdownOpen(false);
+    setDepartmentsDropdownOpen(false);
+    setSectionsDropdownOpen(false);
+    setContactsQuery("");
+    setDepartmentsQuery("");
+    setSectionsQuery("");
+  };
+
   // Close menus on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (contactsRef.current && !contactsRef.current.contains(event.target as Node)) {
         setContactsDropdownOpen(false);
+        setContactsQuery("");
       }
       if (departmentsRef.current && !departmentsRef.current.contains(event.target as Node)) {
         setDepartmentsDropdownOpen(false);
+        setDepartmentsQuery("");
       }
       if (sectionsRef.current && !sectionsRef.current.contains(event.target as Node)) {
         setSectionsDropdownOpen(false);
+        setSectionsQuery("");
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -70,9 +139,7 @@ export default function GovernmentHeader({
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setContactsDropdownOpen(false);
-        setDepartmentsDropdownOpen(false);
-        setSectionsDropdownOpen(false);
+        closeAllDropdowns();
         setMobileMenuOpen(false);
       }
     }
@@ -91,55 +158,102 @@ export default function GovernmentHeader({
     }
   };
 
+  const renderMenuSearch = (
+    query: string,
+    setQuery: (val: string) => void,
+    placeholder: string
+  ) => (
+    <div className="p-2 border-b border-slate-100 bg-paper shrink-0">
+      <div className="relative">
+        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          autoFocus
+          className="w-full pl-8 pr-7 py-1.5 bg-white border border-slate-200 focus:border-brand rounded-md text-xs text-ink placeholder:text-slate-400 focus:outline-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Clear search"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-ink hover:bg-slate-100"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div ref={headerRef} className={`w-full relative z-30 ${isHomepage ? "bg-white" : "bg-white border-b border-slate-200"}`}>
       {isHomepage ? (
         /* HOMEPAGE: Gazette index — numbered services, then one ink directory capsule */
         <div className="relative w-full border-b border-slate-200">
           <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-marigold" aria-hidden="true" />
-          <div className="flex h-12 w-full items-center justify-center px-3 md:px-4 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
-          <div className="flex w-full max-lg:justify-between lg:w-auto items-center gap-4 sm:gap-5 flex-nowrap">
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation-drawer"
-              aria-label={lang === "ta" ? "முழு மெனுவை திறக்க" : "Open Navigation Menu"}
-            >
-              <Menu className="w-4 h-4 text-white" />
-              <span>{lang === "ta" ? "மெனு" : "Menu"}</span>
-            </button>
-
-            <nav
-              aria-label={lang === "ta" ? "அடிக்கடி பயன்படும் சேவைகள்" : "Often used services"}
-              className="hidden lg:flex items-center min-w-0 flex-nowrap"
-            >
-              {QUICK_ACCESS_ITEMS.slice(0, 4).map((item, index) => (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  title={lang === "ta" ? item.title_ta : item.title_en}
-                  className="group inline-flex items-center gap-2 h-12 px-2.5 text-ink hover:text-brand border-b-2 border-transparent hover:border-marigold font-medium text-[13px] leading-none whitespace-nowrap shrink-0"
-                >
-                  <span className="font-mono text-[11px] tabular-nums tracking-tight text-marigold">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span>{lang === "ta" ? (quickStripTamilLabels[item.id] ?? item.title_ta) : item.title_en}</span>
-                </Link>
-              ))}
-              <span className="h-4 w-px bg-slate-200 mx-2 shrink-0" aria-hidden="true" />
-              <Link
-                href="/assisted"
-                title={lang === "ta" ? "இ-சேவை உதவியாளர்" : "e-Sevai Kiosk"}
-                className="inline-flex items-center gap-2 h-8 px-2.5 rounded-md bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold text-[13px] leading-none whitespace-nowrap shrink-0"
+          <div className="flex h-12 w-full items-center gap-2 px-3 md:px-4">
+            {onToggleSidebar && (
+              <button
+                type="button"
+                onClick={onToggleSidebar}
+                title={`Toggle sidebar (Ctrl+B) - Currently ${sidebarCollapsed ? "Collapsed" : "Expanded"}`}
+                aria-label={`Toggle left sidebar - currently ${sidebarCollapsed ? "collapsed" : "expanded"}`}
+                className="hidden md:inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-slate-400 hover:bg-slate-50 shrink-0 transition-colors"
               >
-                <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-500 shrink-0" aria-hidden="true" />
-                <span>{lang === "ta" ? "இ-சேவை மையம்" : "e-Sevai Kiosk"}</span>
-              </Link>
-            </nav>
-          </div>
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="w-4 h-4" />
+                ) : (
+                  <PanelLeftClose className="w-4 h-4" />
+                )}
+              </button>
+            )}
+            <div className="flex-1 min-w-0 flex items-center justify-between lg:justify-center max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+            <div className="flex w-full lg:w-auto justify-between lg:justify-center items-center gap-2 lg:gap-6 xl:gap-8 flex-nowrap">
+            <div className="flex min-w-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation-drawer"
+                aria-label={lang === "ta" ? "முழு மெனுவை திறக்க" : "Open Navigation Menu"}
+              >
+                <Menu className="w-4 h-4 text-white" />
+                <span>{lang === "ta" ? "மெனு" : "Menu"}</span>
+              </button>
+
+              <nav
+                aria-label={lang === "ta" ? "அடிக்கடி பயன்படும் சேவைகள்" : "Often used services"}
+                className="hidden lg:flex items-center min-w-0 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {QUICK_ACCESS_ITEMS.slice(0, 4).map((item, index) => (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    title={lang === "ta" ? item.title_ta : item.title_en}
+                    className="group inline-flex items-center gap-1.5 h-12 px-2 xl:px-2.5 text-ink hover:text-brand border-b-2 border-transparent hover:border-marigold font-medium text-[13px] leading-none whitespace-nowrap shrink-0"
+                  >
+                    <span className="font-mono text-[11px] tabular-nums tracking-tight text-marigold">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span>{lang === "ta" ? (quickStripTamilLabels[item.id] ?? item.title_ta) : item.title_en}</span>
+                  </Link>
+                ))}
+                <span className="h-4 w-px bg-slate-200 mx-1.5 xl:mx-2 shrink-0" aria-hidden="true" />
+                <Link
+                  href="/assisted"
+                  title={lang === "ta" ? "இ-சேவை உதவியாளர்" : "e-Sevai Kiosk"}
+                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold text-xs leading-none whitespace-nowrap shrink-0"
+                >
+                  <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-500 shrink-0" aria-hidden="true" />
+                  <span>{lang === "ta" ? "இ-சேவை மையம்" : "e-Sevai Kiosk"}</span>
+                </Link>
+              </nav>
+            </div>
 
           <div className="flex flex-nowrap items-center gap-2 shrink-0">
             {/* Ink directory capsule: three menus, then the marigold action */}
@@ -149,11 +263,11 @@ export default function GovernmentHeader({
                 <button
                   type="button"
                   onClick={() => {
-                    setSectionsDropdownOpen(!sectionsDropdownOpen);
-                    setContactsDropdownOpen(false);
-                    setDepartmentsDropdownOpen(false);
+                    const next = !sectionsDropdownOpen;
+                    closeAllDropdowns();
+                    setSectionsDropdownOpen(next);
                   }}
-                  className={`inline-flex items-center justify-center gap-1.5 h-full px-3 rounded-l-md font-medium text-[13px] leading-none whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 h-full px-2.5 xl:px-3 rounded-l-md font-medium text-[13px] leading-none whitespace-nowrap ${
                     sectionsDropdownOpen ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
                   }`}
                 aria-expanded={sectionsDropdownOpen}
@@ -167,151 +281,79 @@ export default function GovernmentHeader({
                 />
               </button>
 
-              {sectionsDropdownOpen && (
-                <div
-                  className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-xl border border-slate-300 py-2 z-50 m-panel max-h-96 overflow-y-auto scroll-thin"
-                  role="menu"
-                >
-                  <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <span className="text-xs font-bold tracking-wider text-slate-700">
-                      {lang === "ta" ? "முகப்பு பக்கப் பிரிவுகள்" : "Homepage Sections Navigation"}
-                    </span>
-                  </div>
-                  <div className="p-2 space-y-2.5 text-xs">
-                    {/* Citizen Services Domain */}
-                    <div>
-                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
-                        {lang === "ta" ? "பொதுமக்கள் சேவைகள்" : "Citizen Services"}
-                      </span>
-                      <div className="space-y-0.5">
-                        <a
-                          href="#popular-services"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "விரைவு சேவைகள்" : "Popular Services"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#popular-services</span>
-                        </a>
-                        <a
-                          href="#services-by-category"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "14 முதன்மை சேவைப் பிரிவுகள்" : "14 Service Categories"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#services-by-category</span>
-                        </a>
-                        <a
-                          href="#service-action-panel"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "நேரடி சேவை பலகை (AP Pattern)" : "Service Action Panel"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#service-action-panel</span>
-                        </a>
-                        <a
-                          href="#life-situations"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "வாழ்க்கை சூழல் சேவைகள்" : "Life Situation Discovery"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#life-situations</span>
-                        </a>
-                      </div>
-                    </div>
+              {sectionsDropdownOpen && (() => {
+                const sq = sectionsQuery.trim().toLowerCase();
+                const filteredGroups = HOMEPAGE_SECTION_GROUPS.map((grp) => ({
+                  ...grp,
+                  items: grp.items.filter(
+                    (it) =>
+                      !sq ||
+                      `${it.label_en} ${it.label_ta} ${it.href} ${grp.title_en} ${grp.title_ta}`
+                        .toLowerCase()
+                        .includes(sq)
+                  ),
+                })).filter((grp) => grp.items.length > 0);
 
-                    {/* Schemes & Portals */}
-                    <div className="pt-1 border-t border-slate-100">
-                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
-                        {lang === "ta" ? "நலத்திட்டங்கள் & போர்டல்கள்" : "Schemes & Portals"}
+                return (
+                  <div
+                    className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-xl border border-slate-300 z-50 m-panel flex flex-col overflow-hidden"
+                    role="menu"
+                  >
+                    <div className="h-[2px] w-full bg-marigold shrink-0" aria-hidden="true" />
+                    <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                      <span className="text-xs font-bold tracking-wider text-slate-700">
+                        {lang === "ta" ? "முகப்பு பக்கப் பிரிவுகள்" : "Homepage Sections Navigation"}
                       </span>
-                      <div className="space-y-0.5">
-                        <a
-                          href="#welfare-schemes"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "முக்கிய நலத்திட்டங்கள்" : "Welfare & Benefits"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#welfare-schemes</span>
-                        </a>
-                        <a
-                          href="#egov-portals"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "டிஜிட்டல் மின்-ஆளுமை தளங்கள்" : "e-Gov Portal Directory"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#egov-portals</span>
-                        </a>
-                      </div>
                     </div>
-
-                    {/* Administration & Directory */}
-                    <div className="pt-1 border-t border-slate-100">
-                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
-                        {lang === "ta" ? "நிர்வாகம் & தொடர்புகள்" : "Administration & Directory"}
-                      </span>
-                      <div className="space-y-0.5">
-                        <a
-                          href="#governance-admin"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "அரசியலமைப்பு தூண்கள்" : "Constitutional Governance"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#governance-admin</span>
-                        </a>
-                        <a
-                          href="#contact-directory-preview"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "அரசு தொடர்பு கையேடு" : "Contact Directory Preview"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#contact-directory-preview</span>
-                        </a>
-                        <a
-                          href="#districts-departments"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "38 மாவட்டங்கள் வழிகாட்டி" : "38 Districts & Departments"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#districts-departments</span>
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* Notices & Helplines */}
-                    <div className="pt-1 border-t border-slate-100">
-                      <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
-                        {lang === "ta" ? "அரசாணைகள் & அவசர உதவி" : "Notices & Helplines"}
-                      </span>
-                      <div className="space-y-0.5">
-                        <a
-                          href="#orders-notices"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "அரசாணைகள் பலகை" : "Government Orders & Notices"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#orders-notices</span>
-                        </a>
-                        <a
-                          href="#announcements"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-slate-700 hover:bg-sky-50 hover:text-brand-deep rounded font-medium transition-colors"
-                        >
-                          <span>{lang === "ta" ? "ஆட்சேர்ப்பு & செய்திகள்" : "Jobs & Announcements"}</span>
-                          <span className="text-xs text-slate-400 font-mono">#announcements</span>
-                        </a>
-                        <a
-                          href="#emergency-help"
-                          onClick={() => setSectionsDropdownOpen(false)}
-                          className="flex items-center justify-between px-2.5 py-1 text-red-700 hover:bg-red-50 rounded font-bold transition-colors"
-                        >
-                          <span>{lang === "ta" ? "24x7 அவசர உதவி எண்கள்" : "24x7 Emergency Helplines"}</span>
-                          <span className="text-xs text-red-500 font-mono">#emergency-help</span>
-                        </a>
-                      </div>
+                    {renderMenuSearch(
+                      sectionsQuery,
+                      setSectionsQuery,
+                      lang === "ta" ? "பிரிவுகள் தேடுக..." : "Search sections..."
+                    )}
+                    <div className="p-2 space-y-2.5 text-xs max-h-72 overflow-y-auto scroll-thin">
+                      {filteredGroups.length === 0 ? (
+                        <div className="py-4 text-center text-xs text-slate-500">
+                          {lang === "ta" ? "பிரிவுகள் இல்லை" : "No matching section"}
+                        </div>
+                      ) : (
+                        filteredGroups.map((grp, grpIdx) => (
+                          <div
+                            key={grp.id}
+                            className={grpIdx > 0 ? "pt-1 border-t border-slate-100" : ""}
+                          >
+                            <span className="text-xs font-bold tracking-wider text-brand block px-2 pb-1">
+                              {lang === "ta" ? grp.title_ta : grp.title_en}
+                            </span>
+                            <div className="space-y-0.5">
+                              {grp.items.map((item) => (
+                                <a
+                                  key={item.href}
+                                  href={item.href}
+                                  onClick={closeAllDropdowns}
+                                  className={`flex items-center justify-between px-2.5 py-1 rounded transition-colors ${
+                                    item.isEmergency
+                                      ? "text-red-700 hover:bg-red-50 font-bold"
+                                      : "text-slate-700 hover:bg-sky-50 hover:text-brand-deep font-medium"
+                                  }`}
+                                >
+                                  <span>{lang === "ta" ? item.label_ta : item.label_en}</span>
+                                  <span
+                                    className={`text-xs font-mono ${
+                                      item.isEmergency ? "text-red-500" : "text-slate-400"
+                                    }`}
+                                  >
+                                    {item.href}
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
               {/* Contacts Dropdown (Benchmark 16 Subcategories from reference screenshot) */}
@@ -319,11 +361,11 @@ export default function GovernmentHeader({
                 <button
                   type="button"
                   onClick={() => {
-                    setContactsDropdownOpen(!contactsDropdownOpen);
-                    setDepartmentsDropdownOpen(false);
-                    setSectionsDropdownOpen(false);
+                    const next = !contactsDropdownOpen;
+                    closeAllDropdowns();
+                    setContactsDropdownOpen(next);
                   }}
-                  className={`inline-flex items-center justify-center gap-1.5 h-full px-3 border-l border-white/15 font-medium text-[13px] leading-none whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 h-full px-2.5 xl:px-3 border-l border-white/15 font-medium text-[13px] leading-none whitespace-nowrap ${
                     contactsDropdownOpen ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
                   }`}
                 aria-expanded={contactsDropdownOpen}
@@ -337,43 +379,65 @@ export default function GovernmentHeader({
                 />
               </button>
 
-              {contactsDropdownOpen && (
-                <div
-                  className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-xl border border-slate-300 py-1.5 z-50 m-panel max-h-96 overflow-y-auto scroll-thin"
-                  role="menu"
-                >
-                  <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-bold tracking-wider text-slate-500">
-                      {lang === "ta" ? "அரசு தொடர்பு வழிகாட்டி" : "Official Directory"}
-                    </span>
-                    <Link
-                      href="/contact-directory"
-                      onClick={() => setContactsDropdownOpen(false)}
-                      className="text-xs font-bold text-brand hover:underline"
-                    >
-                      {lang === "ta" ? "அனைத்தும் →" : "View All →"}
-                    </Link>
-                  </div>
-                  <div className="py-1">
-                    {CONTACT_SUBCATEGORIES.map((cat) => (
+              {contactsDropdownOpen && (() => {
+                const cq = contactsQuery.trim().toLowerCase();
+                const filteredCats = CONTACT_SUBCATEGORIES.filter(
+                  (cat) => !cq || `${cat.label_en} ${cat.label_ta}`.toLowerCase().includes(cq)
+                );
+
+                return (
+                  <div
+                    className="absolute right-0 top-full mt-1.5 w-72 bg-white rounded-xl border border-slate-300 z-50 m-panel flex flex-col overflow-hidden"
+                    role="menu"
+                  >
+                    <div className="h-[2px] w-full bg-marigold shrink-0" aria-hidden="true" />
+                    <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                      <span className="text-xs font-bold tracking-wider text-slate-600">
+                        {lang === "ta" ? "அரசு தொடர்பு வழிகாட்டி" : "Official Directory"}
+                      </span>
                       <Link
-                        key={cat.id}
-                        href={`/contact-directory?subcat=${cat.id}`}
-                        onClick={() => setContactsDropdownOpen(false)}
-                        className="flex items-center justify-between px-3.5 py-1.5 text-xs text-brand-deep hover:bg-sky-50 hover:text-brand font-semibold transition-colors"
-                        role="menuitem"
+                        href="/contact-directory"
+                        onClick={closeAllDropdowns}
+                        className="text-xs font-bold text-brand hover:underline"
                       >
-                        <span className="truncate">
-                          {lang === "ta" ? cat.label_ta : cat.label_en}
-                        </span>
-                        <span className="text-xs text-slate-400 font-mono ml-2 shrink-0">
-                          {cat.count}
-                        </span>
+                        {lang === "ta" ? "அனைத்தும் →" : "View All →"}
                       </Link>
-                    ))}
+                    </div>
+                    {renderMenuSearch(
+                      contactsQuery,
+                      setContactsQuery,
+                      lang === "ta" ? "தொடர்பு பிரிவு தேடுக..." : "Search contact categories..."
+                    )}
+                    <div className="py-1 max-h-72 overflow-y-auto scroll-thin">
+                      {filteredCats.length === 0 ? (
+                        <div className="py-4 px-3 text-center text-xs text-slate-500">
+                          {lang === "ta" ? "பிரிவு இல்லை" : "No matching category"}
+                        </div>
+                      ) : (
+                        filteredCats.map((cat) => (
+                          <Link
+                            key={cat.id}
+                            href={`/contact-directory?subcat=${cat.id}`}
+                            onClick={closeAllDropdowns}
+                            className="flex items-center justify-between px-3.5 py-1.5 text-xs text-brand-deep hover:bg-sky-50 hover:text-brand font-semibold transition-colors"
+                            role="menuitem"
+                          >
+                            <span className="truncate">
+                              {lang === "ta" ? cat.label_ta : cat.label_en}
+                            </span>
+                            <span className="text-xs text-slate-400 font-mono ml-2 shrink-0">
+                              {cat.count}
+                            </span>
+                          </Link>
+                        ))
+                      )}
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-mono px-3 py-1 border-t border-slate-100 bg-paper">
+                      {filteredCats.length} of {CONTACT_SUBCATEGORIES.length}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
               {/* Departments Dropdown (42 Official Departments Catalog) */}
@@ -381,11 +445,11 @@ export default function GovernmentHeader({
                 <button
                   type="button"
                   onClick={() => {
-                    setDepartmentsDropdownOpen(!departmentsDropdownOpen);
-                    setContactsDropdownOpen(false);
-                    setSectionsDropdownOpen(false);
+                    const next = !departmentsDropdownOpen;
+                    closeAllDropdowns();
+                    setDepartmentsDropdownOpen(next);
                   }}
-                  className={`inline-flex items-center justify-center gap-1.5 h-full px-3 border-l border-white/15 font-medium text-[13px] leading-none whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 h-full px-2.5 xl:px-3 border-l border-white/15 font-medium text-[13px] leading-none whitespace-nowrap ${
                     departmentsDropdownOpen ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
                   }`}
                   aria-expanded={departmentsDropdownOpen}
@@ -400,51 +464,74 @@ export default function GovernmentHeader({
                 />
               </button>
 
-              {departmentsDropdownOpen && (
-                <div
-                  className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-xl border border-slate-300 py-1.5 z-50 m-panel max-h-96 overflow-y-auto scroll-thin"
-                  role="menu"
-                >
-                  <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <span className="text-xs font-bold tracking-wider text-slate-700">
-                      {lang === "ta" ? "அரசுத் துறைகள் (42)" : "Government Departments (42)"}
-                    </span>
-                    <Link
-                      href="/departments"
-                      onClick={() => setDepartmentsDropdownOpen(false)}
-                      className="text-xs font-bold text-brand hover:underline"
-                    >
-                      {lang === "ta" ? "அனைத்து துறைகள் →" : "All Departments →"}
-                    </Link>
-                  </div>
-                  <div className="py-1 divide-y divide-slate-50">
-                    {DEPARTMENTS_CATALOG.map((dept) => (
-                      <a
-                        key={dept.dep_id}
-                        href={`https://www.tn.gov.in/dept_profile.php?dep_id=${dept.dep_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setDepartmentsDropdownOpen(false)}
-                        className="flex items-center justify-between px-3.5 py-1.5 text-xs text-slate-700 hover:bg-sky-50 hover:text-brand-deep transition-colors group"
-                        role="menuitem"
+              {departmentsDropdownOpen && (() => {
+                const dq = departmentsQuery.trim().toLowerCase();
+                const filteredDepts = DEPARTMENTS_CATALOG.filter(
+                  (dept) => !dq || dept.name.toLowerCase().includes(dq)
+                );
+
+                return (
+                  <div
+                    className="absolute right-0 top-full mt-1.5 w-80 bg-white rounded-xl border border-slate-300 z-50 m-panel flex flex-col overflow-hidden"
+                    role="menu"
+                  >
+                    <div className="h-[2px] w-full bg-marigold shrink-0" aria-hidden="true" />
+                    <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
+                      <span className="text-xs font-bold tracking-wider text-slate-700">
+                        {lang === "ta" ? "அரசுத் துறைகள் (42)" : "Government Departments (42)"}
+                      </span>
+                      <Link
+                        href="/departments"
+                        onClick={closeAllDropdowns}
+                        className="text-xs font-bold text-brand hover:underline"
                       >
-                        <span className="truncate pr-2">{dept.name}</span>
-                        <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-brand shrink-0" />
-                      </a>
-                    ))}
+                        {lang === "ta" ? "அனைத்து துறைகள் →" : "All Departments →"}
+                      </Link>
+                    </div>
+                    {renderMenuSearch(
+                      departmentsQuery,
+                      setDepartmentsQuery,
+                      lang === "ta" ? "துறை தேடுக..." : "Search 42 departments..."
+                    )}
+                    <div className="py-1 divide-y divide-slate-50 max-h-72 overflow-y-auto scroll-thin">
+                      {filteredDepts.length === 0 ? (
+                        <div className="py-4 px-3 text-center text-xs text-slate-500">
+                          {lang === "ta" ? "துறை இல்லை" : "No matching department"}
+                        </div>
+                      ) : (
+                        filteredDepts.map((dept) => (
+                          <a
+                            key={dept.dep_id}
+                            href={`https://www.tn.gov.in/dept_profile.php?dep_id=${dept.dep_id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={closeAllDropdowns}
+                            className="flex items-center justify-between px-3.5 py-1.5 text-xs text-slate-700 hover:bg-sky-50 hover:text-brand-deep transition-colors group"
+                            role="menuitem"
+                          >
+                            <span className="truncate pr-2">{dept.name}</span>
+                            <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-brand shrink-0" />
+                          </a>
+                        ))
+                      )}
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-mono px-3 py-1 border-t border-slate-100 bg-paper">
+                      {filteredDepts.length} of {DEPARTMENTS_CATALOG.length}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
               </div>
 
               <Link
                 href="/services"
-                className="group inline-flex items-center justify-center gap-1.5 h-full px-3 rounded-md sm:rounded-l-none sm:rounded-r-md bg-marigold text-ink hover:bg-[#e0a400] font-semibold text-[13px] leading-none whitespace-nowrap shrink-0"
+                className="group inline-flex items-center justify-center gap-1.5 h-full px-2.5 xl:px-3 rounded-md sm:rounded-l-none sm:rounded-r-md bg-marigold text-ink hover:bg-[#e0a400] font-semibold text-[13px] leading-none whitespace-nowrap shrink-0"
               >
                 <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
+          </div>
           </div>
           </div>
           </div>

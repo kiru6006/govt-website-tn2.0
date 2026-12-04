@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Noto_Sans_Tamil, JetBrains_Mono } from "next/font/google";
+import { Manrope, Anek_Tamil, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const hanken = Hanken_Grotesk({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-hanken",
+  variable: "--font-manrope",
   display: "swap",
 });
 
-const tamil = Noto_Sans_Tamil({
+const tamil = Anek_Tamil({
   subsets: ["tamil"],
   variable: "--font-tamil",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -36,7 +36,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`h-full overflow-x-hidden ${hanken.variable} ${tamil.variable} ${mono.variable}`}
+      className={`h-full overflow-x-hidden ${manrope.variable} ${tamil.variable} ${mono.variable}`}
     >
       <body className="min-h-full max-w-full overflow-x-hidden flex flex-col bg-paper text-ink antialiased font-sans">
         <a

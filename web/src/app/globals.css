@@ -105,8 +105,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-hanken), var(--font-tamil), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Mono", monospace;
+  --font-display: var(--font-manrope), var(--font-tamil), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-sans: var(--font-manrope), var(--font-tamil), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", monospace;
 }
 
 :root {
@@ -146,12 +147,17 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: calc(1rem * var(--font-scale));
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   h1, h2, h3, h4 {
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
     text-wrap: balance;
+  }
+
+  h1, h2 {
+    letter-spacing: -0.03em;
   }
 
   p {
@@ -614,7 +620,7 @@ button:active:not(:disabled) {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 .m-panel,
@@ -627,11 +633,24 @@ button:active:not(:disabled) {
     transform: translateX(-100%);
   }
   to {
-    transform: translateX(0);
+    transform: none;
   }
 }
 .m-sheet {
   animation: m-sheet 240ms var(--ease-enter) both;
+}
+@keyframes m-sheet-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.m-sheet-right {
+  animation: m-sheet-right 220ms var(--ease-enter) both;
 }
 @keyframes m-fade {
   from {
@@ -654,7 +673,7 @@ button:active:not(:disabled) {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
     clip-path: inset(0 0 -20% 0);
   }
 }
@@ -665,7 +684,7 @@ button:active:not(:disabled) {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -765,6 +784,14 @@ button:active:not(:disabled) {
   background-color: var(--color-slate-400);
 }
 
+/* Suppress CSS color transitions during theme toggle so all surfaces flip in one frame */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 /* --------------------------------------------------------------------------
    5. DARK MODE THEME LAYER (Kolam Flat Dark Obsidian & Cobalt)
    Triggered by html[data-theme="dark"] via useTheme()
@@ -853,6 +880,7 @@ html[data-theme="dark"] .bg-brand-ink.text-white {
   color: #ffffff;
 }
 html[data-theme="dark"] .tab-flat[aria-selected="true"],
+html[data-theme="dark"] .tab-flat[data-active="true"],
 html[data-theme="dark"] button[aria-pressed="true"].bg-brand-ink {
   background-color: #2558e6;
   border-color: #3b6cf0;
