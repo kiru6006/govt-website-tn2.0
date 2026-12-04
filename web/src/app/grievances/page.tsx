@@ -1,31 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import AppShell from "@/components/layout/AppShell";
+import React, { useMemo, useState } from "react";
 import {
   ShieldAlert,
   Search,
-  CheckCircle2,
   Clock,
   AlertTriangle,
-  FileText,
   User,
   Building,
-  Calendar,
-  ArrowRight,
-  RefreshCw,
   PhoneCall,
   CheckCircle,
-  FileCheck,
-  Send,
-  HelpCircle,
   AlertCircle,
-  ChevronRight,
-  Filter,
+  CheckCircle2,
+  FileCheck,
+  Layers,
 } from "lucide-react";
+import AppShell from "@/components/layout/AppShell";
+import KolamPageHero from "@/components/ui/KolamPageHero";
+import SearchableSelect from "@/components/ui/SearchableSelect";
 
-// Grievance Lifecycle Status Enum
 type GrievanceStage =
   | "SUBMITTED"
   | "ACKNOWLEDGED"
@@ -35,6 +28,8 @@ type GrievanceStage =
   | "RESOLVED"
   | "CLOSED"
   | "REOPENED";
+
+type GrievanceTab = "track" | "charter" | "worklist";
 
 interface TimelineEvent {
   stage: GrievanceStage;
@@ -61,6 +56,7 @@ interface GrievanceRecord {
   sla_target_days: number;
   sla_due_date: string;
   current_stage: GrievanceStage;
+  sla_status: "OVERDUE (2 Days)" | "COMPLIANT (Within SLA)";
   handling_officer: string;
   handling_office: string;
   priority: "HIGH" | "MEDIUM" | "STANDARD";
@@ -80,6 +76,7 @@ const SAMPLE_GRIEVANCES: Record<string, GrievanceRecord> = {
     sla_target_days: 15,
     sla_due_date: "2026-11-17",
     current_stage: "IN PROGRESS",
+    sla_status: "OVERDUE (2 Days)",
     handling_officer: "Thiru M. Anbarasan, Tahsildar",
     handling_office: "Taluk Office, Salem West",
     priority: "HIGH",
@@ -170,6 +167,7 @@ const SAMPLE_GRIEVANCES: Record<string, GrievanceRecord> = {
     sla_target_days: 10,
     sla_due_date: "2026-11-04",
     current_stage: "RESOLVED",
+    sla_status: "COMPLIANT (Within SLA)",
     handling_officer: "District Social Welfare Officer",
     handling_office: "Collectorate Complex, Madurai",
     priority: "STANDARD",
@@ -226,443 +224,658 @@ const SAMPLE_GRIEVANCES: Record<string, GrievanceRecord> = {
   },
 };
 
+const EIGHT_STAGES: Array<{
+  stage: GrievanceStage;
+  sla_en: string;
+  desc_en: string;
+  desc_ta: string;
+}> = [
+  {
+    stage: "SUBMITTED",
+    sla_en: "Day 0",
+    desc_en: "Petition logged via 1100 toll-free helpline, web portal, or Collectorate camp.",
+    desc_ta: "1100 உதவி எண், இணையதளம் அல்லது மாவட்ட முகாம் மூலம் பதிவு.",
+  },
+  {
+    stage: "ACKNOWLEDGED",
+    sla_en: "Within 24h",
+    desc_en: "Unique tracking token issued with SMS & WhatsApp receipt.",
+    desc_ta: "மனு எண் மற்றும் SMS ஒப்புதல் ரசீது உடனடியாக அனுப்பப்படும்.",
+  },
+  {
+    stage: "ASSIGNED",
+    sla_en: "1–3 Days",
+    desc_en: "Routed automatically to competent Taluk, Municipal, or Dept officer.",
+    desc_ta: "சம்பந்தப்பட்ட வட்ட அல்லது துறை அதிகாரிக்கு ஒப்படைக்கப்படும்.",
+  },
+  {
+    stage: "IN PROGRESS",
+    sla_en: "3–10 Days",
+    desc_en: "Field inspection, VAO verification, and departmental scrutiny.",
+    desc_ta: "நேரடி கள ஆய்வு மற்றும் ஆவண சரிபார்ப்பு நடைபெறும்.",
+  },
+  {
+    stage: "AWAITING INFORMATION",
+    sla_en: "On Hold",
+    desc_en: "Applicant notified when clarifications or missing records are needed.",
+    desc_ta: "கூடுதல் ஆவணம் தேவைப்படும் போது மனுதாரருக்கு தகவல்.",
+  },
+  {
+    stage: "RESOLVED",
+    sla_en: "≤ 15 Days",
+    desc_en: "Speaking order & Action Taken Report (ATR) uploaded with e-Sign.",
+    desc_ta: "நடவடிக்கை அறிக்கை (ATR) மற்றும் இறுதி ஆணை பதிவேற்றம்.",
+  },
+  {
+    stage: "CLOSED",
+    sla_en: "+2 Days",
+    desc_en: "Automated 1100 IVRS satisfaction check & digital archive closeout.",
+    desc_ta: "1100 IVRS மூலம் மனுதாரரின் திருப்தி சரிபார்க்கப்பட்டு முடிவு.",
+  },
+  {
+    stage: "REOPENED",
+    sla_en: "Priority 7d",
+    desc_en: "Escalated to District Collector / Appellate cell if feedback is negative.",
+    desc_ta: "தீர்வில் திருப்தி இல்லையெனில் மேல்முறையீட்டு அதிகாரிக்கு மாற்றம்.",
+  },
+];
+
 export default function GrievanceTrackingPage() {
   const [lang, setLang] = useState<"en" | "ta">("en");
   const [workspace, setWorkspace] = useState<"public" | "official">("public");
+  const [activeTab, setActiveTab] = useState<GrievanceTab>("track");
   const [searchInput, setSearchInput] = useState("GRV-TN-2026-08912");
   const [searchedId, setSearchedId] = useState("GRV-TN-2026-08912");
   const [selectedRecord, setSelectedRecord] = useState<GrievanceRecord | null>(
     SAMPLE_GRIEVANCES["GRV-TN-2026-08912"]
   );
-  const [filterDepartment, setFilterDepartment] = useState("ALL");
   const [filterStage, setFilterStage] = useState("ALL");
+  const [escalatedId, setEscalatedId] = useState<string | null>(null);
+
+  const handleWorkspaceChange = (ws: "public" | "official") => {
+    setWorkspace(ws);
+    if (ws === "official") setActiveTab("worklist");
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const query = searchInput.trim().toUpperCase();
     setSearchedId(query);
-    if (SAMPLE_GRIEVANCES[query]) {
-      setSelectedRecord(SAMPLE_GRIEVANCES[query]);
-    } else {
-      setSelectedRecord(null);
-    }
+    setSelectedRecord(SAMPLE_GRIEVANCES[query] || null);
+    setEscalatedId(null);
   };
 
   const getStageColor = (stage: GrievanceStage) => {
     switch (stage) {
       case "SUBMITTED":
-        return "bg-slate-100 text-slate-800 border-slate-300";
+        return "bg-paper text-slate-700 border-slate-300";
       case "ACKNOWLEDGED":
-        return "bg-blue-50 text-blue-800 border-blue-200";
+        return "bg-brand-50 text-brand border-brand/20";
       case "ASSIGNED":
-        return "bg-purple-50 text-purple-800 border-purple-200";
+        return "bg-brand-50 text-brand border-brand/25";
       case "IN PROGRESS":
         return "bg-amber-50 text-amber-800 border-amber-300";
       case "AWAITING INFORMATION":
-        return "bg-orange-50 text-orange-800 border-orange-300";
+        return "bg-amber-50 text-amber-900 border-amber-300";
       case "RESOLVED":
         return "bg-emerald-50 text-emerald-800 border-emerald-300";
       case "CLOSED":
-        return "bg-slate-200 text-slate-700 border-slate-400";
+        return "bg-slate-200 text-slate-800 border-slate-300";
       case "REOPENED":
         return "bg-red-50 text-red-800 border-red-300";
       default:
-        return "bg-slate-100 text-slate-800 border-slate-300";
+        return "bg-paper text-slate-700 border-slate-300";
     }
   };
+
+  const worklistRecords = useMemo(() => {
+    const all = Object.values(SAMPLE_GRIEVANCES);
+    if (filterStage === "ALL") return all;
+    return all.filter((r) => r.current_stage === filterStage);
+  }, [filterStage]);
+
+  const navTabs: Array<{
+    id: GrievanceTab;
+    label_en: string;
+    label_ta: string;
+    icon: any;
+    badge?: number;
+  }> = [
+    { id: "track", label_en: "Track Petition", label_ta: "மனு கண்காணிப்பு", icon: Search },
+    {
+      id: "charter",
+      label_en: "8-Stage SLA Charter",
+      label_ta: "8-நிலை SLA விதிமுறைகள்",
+      icon: Layers,
+      badge: EIGHT_STAGES.length,
+    },
+    {
+      id: "worklist",
+      label_en: "Official Worklist",
+      label_ta: "அதிகாரப்பூர்வ வரிசை",
+      icon: FileCheck,
+      badge: Object.keys(SAMPLE_GRIEVANCES).length,
+    },
+  ];
 
   return (
     <AppShell
       activeWorkspace={workspace}
-      onWorkspaceChange={setWorkspace}
+      onWorkspaceChange={handleWorkspaceChange}
       lang={lang}
       onLanguageChange={setLang}
     >
-      <div className="p-4 md:p-5 max-w-7xl mx-auto w-full space-y-4">
-        {/* Header Breadcrumbs & Title */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
-          <div>
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-              <Link href="/" className="hover:text-brand">
-                {lang === "ta" ? "முகப்பு" : "Home"}
-              </Link>
-              <span>/</span>
-              <span className="text-slate-800 font-semibold">
-                {lang === "ta" ? "குறைதீர்ப்பு கண்காணிப்பு" : "Grievance Redressal (1100)"}
-              </span>
-            </div>
-            <h1 className="text-lg md:text-xl font-bold text-slate-900 flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-brand" />
-              <span>
-                {lang === "ta"
-                  ? "முதலமைச்சரின் உதவி மையம் & குறைதீர்ப்பு மேலாண்மை"
-                  : "CM Helpline 1100 & Grievance Tracking Lifecycle"}
-              </span>
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {lang === "ta"
-                ? "சட்டப்பூர்வ சேவை உத்தரவாதக் காலம் மற்றும் நிலை வாரியான வெளிப்படையான கண்காணிப்பு"
-                : "Transparent statutory SLA tracking across 8 institutional lifecycle stages."}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+      <div className="w-full">
+        <KolamPageHero
+          ariaLabel="CM Helpline 1100 and Grievance Redressal"
+          breadcrumbs={[
+            { label: lang === "ta" ? "முகப்பு" : "Home", href: "/" },
+            { label: lang === "ta" ? "குறைதீர்ப்பு (1100)" : "Grievance Redressal (1100)" },
+          ]}
+          badgeText="Mudhalvar Mugavari Verified"
+          headerAction={
             <a
               href="tel:1100"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-md shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5" />
-              <span>{lang === "ta" ? "1100 டயல் செய்" : "Dial 1100 Helpline"}</span>
+              <span>{lang === "ta" ? "1100 அழைக்க" : "Dial 1100 Helpline"}</span>
             </a>
-          </div>
-        </div>
+          }
+          eyebrow={
+            lang === "ta"
+              ? "முதலமைச்சரின் முகவரி & 1100 உதவி மையம்"
+              : "CM Special Cell · Transparent Citizen Redressal"
+          }
+          title={
+            lang === "ta"
+              ? "CM Helpline 1100 & குறைதீர்ப்பு கண்காணிப்பு"
+              : "CM Helpline 1100 & Grievance Lifecycle"
+          }
+          subtitle={
+            lang === "ta"
+              ? "சட்டப்பூர்வ 15-நாள் காலக்கெடு மற்றும் 8-நிலை வெளிப்படையான நடவடிக்கை கண்காணிப்பு."
+              : "Track grievance petitions across 8 statutory redressal stages with real-time handling officer ownership and SLA escalation."
+          }
+          stats={[
+            {
+              label: lang === "ta" ? "அவசர உதவி எண்" : "Toll-Free Helpline",
+              value: "1100",
+              subtext: lang === "ta" ? "24x7 குடிமக்கள் சேவை" : "24x7 Statewide Cell",
+              accent: "marigold",
+              subtextAccent: "emerald",
+            },
+            {
+              label: lang === "ta" ? "நடவடிக்கை நிலைகள்" : "Lifecycle Stages",
+              value: EIGHT_STAGES.length,
+              subtext: lang === "ta" ? "IVRS உறுதிப்படுத்தல் வரை" : "Petition to IVRS Closeout",
+              accent: "white",
+            },
+            {
+              label: lang === "ta" ? "நிலையான SLA காலக்கெடு" : "Statutory SLA Target",
+              value: "15 Days",
+              subtext: lang === "ta" ? "மாவட்ட ஆட்சியர் கண்காணிப்பு" : "Collectorate Monitored",
+              accent: "white",
+            },
+            {
+              label: lang === "ta" ? "மாதிரி ஆவணங்கள்" : "Tracked Demo Cases",
+              value: Object.keys(SAMPLE_GRIEVANCES).length,
+              subtext: lang === "ta" ? "உடனடி ஆய்வு தயார்" : "Live ATR Timeline",
+              accent: "marigold",
+            },
+          ]}
+        />
 
-        {/* 1. CITIZEN SEARCH / LOOKUP FORM */}
-        <div className="bg-white p-3 md:p-4 rounded-lg border border-slate-200 shadow-xs">
-          <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-2">
-            <div className="relative flex-1 w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={
-                  lang === "ta"
-                    ? "மனு குறிப்பு எண் (எ.கா: GRV-TN-2026-08912)..."
-                    : "Enter Grievance Reference (e.g., GRV-TN-2026-08912)..."
-                }
-                className="w-full pl-9 pr-3 py-2 text-xs md:text-sm bg-slate-50 focus:bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-brand uppercase font-mono"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-ink text-white text-xs md:text-sm font-semibold rounded-md shadow-xs transition-colors flex items-center justify-center gap-1.5"
+        {/* Sticky Command Bar */}
+        <nav
+          aria-label="Grievance Portal Views"
+          className="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5"
+        >
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Grievance Tabs"
+              className="flex items-center gap-1.5 overflow-x-auto scroll-thin py-0.5"
             >
-              <Search className="w-4 h-4" />
-              <span>{lang === "ta" ? "மனு நிலையை அறி" : "Track Status"}</span>
-            </button>
-          </form>
-
-          {/* Quick Examples Pill */}
-          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
-            <span className="font-semibold text-xs text-slate-400">
-              {lang === "ta" ? "மாதிரி மனுக்கள்:" : "Sample Grievances:"}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchInput("GRV-TN-2026-08912");
-                setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-08912"]);
-              }}
-              className="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-brand rounded font-mono text-xs font-semibold transition-colors"
-            >
-              GRV-TN-2026-08912 (Revenue)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchInput("GRV-TN-2026-07419");
-                setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-07419"]);
-              }}
-              className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded font-mono text-xs font-semibold transition-colors"
-            >
-              GRV-TN-2026-07419 (Social Welfare)
-            </button>
-          </div>
-        </div>
-
-        {/* 2. RECORD DETAIL & VISUAL TIMELINE */}
-        {selectedRecord ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* Left: Summary Card */}
-            <div className="lg:col-span-1 bg-white p-4 rounded-lg border border-slate-200 shadow-xs space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <span className="font-mono text-xs font-bold text-slate-500">
-                  {selectedRecord.grievance_id}
-                </span>
-                <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-bold border ${getStageColor(
-                    selectedRecord.current_stage
-                  )}`}
-                >
-                  {selectedRecord.current_stage}
-                </span>
-              </div>
-
-              <div>
-                <h3 className="font-bold text-sm text-slate-900 leading-snug">
-                  {lang === "ta" ? selectedRecord.subject_ta : selectedRecord.subject_en}
-                </h3>
-                <span className="inline-block mt-1 text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                  {selectedRecord.category}
-                </span>
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">{lang === "ta" ? "மனுதாரர்:" : "Petitioner:"}</span>
-                  <span className="font-semibold text-slate-800">{selectedRecord.citizen_name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">{lang === "ta" ? "மாவட்டம்:" : "District:"}</span>
-                  <span className="font-semibold text-slate-800">{selectedRecord.district}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">{lang === "ta" ? "துறை:" : "Department:"}</span>
-                  <span className="font-semibold text-slate-800">{selectedRecord.department}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">{lang === "ta" ? "பதிவு தேதி:" : "Registered On:"}</span>
-                  <span className="font-mono text-slate-700">{selectedRecord.submission_date}</span>
-                </div>
-                <div className="flex justify-between items-center bg-amber-50 p-2 rounded border border-amber-200">
-                  <span className="font-bold text-amber-900">
-                    {lang === "ta" ? "SLA கால வரம்பு:" : "Statutory SLA Due:"}
-                  </span>
-                  <span className="font-mono font-bold text-amber-900">
-                    {selectedRecord.sla_due_date} ({selectedRecord.sla_target_days} Days)
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 text-xs space-y-1">
-                <span className="text-xs font-bold text-slate-400 tracking-wider block">
-                  {lang === "ta" ? "தற்போதைய பொறுப்பாளர்" : "Current Handling Officer"}
-                </span>
-                <p className="font-semibold text-slate-800">{selectedRecord.handling_officer}</p>
-                <p className="text-slate-500 text-xs">{selectedRecord.handling_office}</p>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => alert("Escalation flag logged with District Collector Nodal Cell.")}
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{lang === "ta" ? "தீவிர கவனத்திற்கு கொண்டுசெல்" : "Request Urgent Escalation"}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Right: Visual Progress Timeline (8 Stages) */}
-            <div className="lg:col-span-2 bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h2 className="font-bold text-sm text-slate-800 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-brand" />
-                  <span>
-                    {lang === "ta"
-                      ? "நிலை வாரியான காலவரிசை & தணிக்கைப் பதிவு"
-                      : "Stage-by-Stage Lifecycle Timeline & Action Log"}
-                  </span>
-                </h2>
-                <span className="text-xs text-slate-400">
-                  {selectedRecord.timeline.filter((t) => t.isCompleted).length} / {selectedRecord.timeline.length} {lang === "ta" ? "நிலைகள் முடிவுற்றன" : "Stages Complete"}
-                </span>
-              </div>
-
-              <div className="mt-4 relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-                {selectedRecord.timeline.map((step, idx) => (
-                  <div key={idx} className="relative group">
-                    {/* Circle Node */}
-                    <div
-                      className={`absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-transform ${
-                        step.isCompleted
-                          ? "bg-emerald-600 border-white text-white shadow-xs"
-                          : step.isCurrent
-                          ? "bg-amber-500 border-white text-white ring-4 ring-amber-100"
-                          : "bg-slate-100 border-slate-300 text-slate-400"
-                      }`}
-                    >
-                      {step.isCompleted ? (
-                        <CheckCircle className="w-3.5 h-3.5" />
-                      ) : step.isCurrent ? (
-                        <RefreshCw className="w-3 h-3 animate-spin" />
-                      ) : (
-                        idx + 1
-                      )}
-                    </div>
-
-                    {/* Step Card */}
-                    <div
-                      className={`p-3 rounded-md border text-xs ${
-                        step.isCurrent
-                          ? "bg-amber-50/50 border-amber-300 ring-1 ring-amber-200"
-                          : step.isCompleted
-                          ? "bg-slate-50 border-slate-200"
-                          : "bg-white border-dashed border-slate-200 opacity-60"
-                      }`}
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">
-                            {lang === "ta" ? step.label_ta : step.label_en}
-                          </span>
-                          <span
-                            className={`text-xs px-1.5 py-0.2 rounded font-mono font-semibold ${getStageColor(
-                              step.stage
-                            )}`}
-                          >
-                            {step.stage}
-                          </span>
-                        </div>
-                        <span className="font-mono text-xs text-slate-500">
-                          {step.timestamp}
-                        </span>
-                      </div>
-
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                        <span className="flex items-center gap-1">
-                          <User className="w-3 h-3 text-slate-400" />
-                          <strong className="font-semibold">{step.officer}</strong>
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Building className="w-3 h-3 text-slate-400" />
-                          <span>{step.department}</span>
-                        </span>
-                      </div>
-
-                      <p className="mt-1.5 text-slate-700 bg-white/70 p-2 rounded border border-slate-200/50 text-xs">
-                        {lang === "ta" ? step.remarks_ta : step.remarks_en}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {navTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    data-active={isActive ? "true" : undefined}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`tab-flat inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap border ${
+                      isActive
+                        ? "bg-brand-ink text-white border-brand-ink font-bold"
+                        : "bg-white text-slate-700 border-slate-200 font-semibold hover:bg-slate-50 hover:text-ink hover:border-slate-300"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === "ta" ? tab.label_ta : tab.label_en}</span>
+                    {tab.badge !== undefined && (
+                      <span
+                        className={`font-mono text-[11px] leading-none px-1.5 py-0.5 rounded ${
+                          isActive
+                            ? "bg-marigold text-brand-ink font-bold"
+                            : "bg-paper text-slate-600 font-semibold"
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        ) : (
-          <div className="bg-white p-8 rounded-lg border border-slate-200 text-center space-y-3">
-            <AlertCircle className="w-10 h-10 text-amber-500 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">
-              {lang === "ta" ? "மனு கண்டுபிடிக்கப்படவில்லை" : "Grievance Record Not Found"}
-            </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              {lang === "ta"
-                ? `மனு எண் '${searchedId}' போர்ட்டலில் காணப்படவில்லை. தயவுசெய்து சரியான குறிப்பு எண்ணை உள்ளிடவும் அல்லது 1100 என்ற எண்ணை அழைக்கவும்.`
-                : `Reference '${searchedId}' did not match active registry. Check your SMS confirmation or dial 1100.`}
-            </p>
-          </div>
-        )}
+        </nav>
 
-        {/* 3. OFFICIAL WORKSPACE QUEUE VIEW */}
-        {workspace === "official" && (
-          <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs space-y-3 mt-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div>
-                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-amber-600" />
-                  <span>
-                    {lang === "ta"
-                      ? "துறைவாரி நிலுவை மனுக்கள் (அதிகாரப்பூர்வ பணிப்பட்டியல்)"
-                      : "Department Grievance Worklist (Official Queue)"}
-                  </span>
-                </h3>
-                <p className="text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+          {activeTab === "charter" ? (
+            /* 8-Stage SLA Charter Tab */
+            <div className="space-y-4">
+              <div className="bg-white rounded-xl border border-slate-200 p-4">
+                <h2 className="text-base font-bold text-ink">
                   {lang === "ta"
-                    ? "SLA தாமதங்களை முன்னுரிமைப்படுத்தி தீர்வு காணவும்"
-                    : "Prioritize pending and overdue items based on statutory SLA countdown."}
+                    ? "8-நிலை சட்டப்பூர்வ குறைதீர்ப்பு காலக்கெடு"
+                    : "Mudhalvar Mugavari 8-Stage Redressal Charter"}
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {lang === "ta"
+                    ? "ஒவ்வொரு மனுவும் பதிவு முதல் இறுதி IVRS சரிபார்ப்பு வரை பின்பற்றும் நிலைகள்."
+                    : "Statutory escalation milestones enforced across Collectorates and Secretariat departments."}
                 </p>
               </div>
 
-              {/* Filters */}
-              <div className="flex items-center gap-2">
-                <select
-                  value={filterStage}
-                  onChange={(e) => setFilterStage(e.target.value)}
-                  className="text-xs bg-slate-50 border border-slate-300 rounded px-2 py-1 focus:ring-1 focus:ring-brand"
-                >
-                  <option value="ALL">All Stages / அனைத்து நிலைகள்</option>
-                  <option value="ASSIGNED">ASSIGNED (ஒப்படைக்கப்பட்டது)</option>
-                  <option value="IN PROGRESS">IN PROGRESS (ஆய்வில்)</option>
-                  <option value="RESOLVED">RESOLVED (முடிவுற்றது)</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {EIGHT_STAGES.map((item, idx) => (
+                  <article
+                    key={item.stage}
+                    className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 card-lift"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-brand-50 text-brand border border-brand/20">
+                        {String(idx + 1).padStart(2, "0")} · {item.sla_en}
+                      </span>
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded border ${getStageColor(
+                          item.stage
+                        )}`}
+                      >
+                        {item.stage}
+                      </span>
+                    </div>
+                    <p className="text-xs text-ink leading-relaxed font-medium">
+                      {lang === "ta" ? item.desc_ta : item.desc_en}
+                    </p>
+                  </article>
+                ))}
               </div>
             </div>
+          ) : (
+            <>
+              {/* Lookup Form Bar */}
+              {activeTab === "track" && (
+                <>
+                  <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                    <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-2.5">
+                      <div className="relative flex-1 w-full">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={searchInput}
+                          onChange={(e) => setSearchInput(e.target.value)}
+                          placeholder={
+                            lang === "ta"
+                              ? "மனு குறிப்பு எண் (எ.கா: GRV-TN-2026-08912)..."
+                              : "Enter Grievance Reference (e.g., GRV-TN-2026-08912)..."
+                          }
+                          className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-paper focus:bg-white border border-slate-300 rounded-lg focus:border-brand text-ink uppercase font-mono focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="w-full sm:w-auto px-5 py-2 bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+                      >
+                        <Search className="w-4 h-4" />
+                        <span>{lang === "ta" ? "மனு நிலையை அறி" : "Track Status"}</span>
+                      </button>
+                    </form>
 
-            {/* Table of Queued Grievances */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                    <th className="py-2 px-3 font-semibold">Grievance ID</th>
-                    <th className="py-2 px-3 font-semibold">Petitioner & District</th>
-                    <th className="py-2 px-3 font-semibold">Subject & Category</th>
-                    <th className="py-2 px-3 font-semibold">SLA Status</th>
-                    <th className="py-2 px-3 font-semibold">Current Stage</th>
-                    <th className="py-2 px-3 font-semibold text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  <tr className="hover:bg-slate-50">
-                    <td className="py-2.5 px-3 font-mono font-bold text-brand">
-                      GRV-TN-2026-08912
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <div className="font-semibold text-slate-800">K. R. Murugan</div>
-                      <div className="text-xs text-slate-500">Salem West</div>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <div className="text-slate-800">Delay in Sub-Division Patta Transfer</div>
-                      <div className="text-xs text-slate-500">Revenue / Patta Chitta</div>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">
-                        OVERDUE (2 Days)
+                    <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-medium text-slate-400 text-[11px]">
+                        {lang === "ta" ? "மாதிரி மனுக்கள்:" : "Sample petitions:"}
                       </span>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
-                        IN PROGRESS
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
                       <button
                         type="button"
-                        onClick={() => setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-08912"])}
-                        className="px-2.5 py-1 bg-brand hover:bg-brand-ink text-white rounded text-xs font-semibold"
+                        onClick={() => {
+                          setSearchInput("GRV-TN-2026-08912");
+                          setSearchedId("GRV-TN-2026-08912");
+                          setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-08912"]);
+                          setEscalatedId(null);
+                        }}
+                        className="px-2.5 py-1 bg-brand-50 hover:bg-brand text-brand hover:text-white border border-brand/20 rounded-md font-mono text-[11px] font-bold transition-colors"
                       >
-                        Review
+                        GRV-TN-2026-08912 (Revenue · In Progress)
                       </button>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-slate-50">
-                    <td className="py-2.5 px-3 font-mono font-bold text-brand">
-                      GRV-TN-2026-07419
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <div className="font-semibold text-slate-800">S. Vasanthi</div>
-                      <div className="text-xs text-slate-500">Madurai North</div>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <div className="text-slate-800">Pudhumai Penn Monthly Incentive Credit</div>
-                      <div className="text-xs text-slate-500">Social Welfare / Direct Benefit</div>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">
-                        COMPLIANT (Within SLA)
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                        RESOLVED
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
                       <button
                         type="button"
-                        onClick={() => setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-07419"])}
-                        className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold"
+                        onClick={() => {
+                          setSearchInput("GRV-TN-2026-07419");
+                          setSearchedId("GRV-TN-2026-07419");
+                          setSelectedRecord(SAMPLE_GRIEVANCES["GRV-TN-2026-07419"]);
+                          setEscalatedId(null);
+                        }}
+                        className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 rounded-md font-mono text-[11px] font-bold transition-colors"
                       >
-                        Inspect ATR
+                        GRV-TN-2026-07419 (Social Welfare · Resolved)
                       </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+                    </div>
+                  </div>
+
+                  {/* Petition Details + Lifecycle Timeline */}
+                  {selectedRecord ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                      {/* Summary Plate */}
+                      <div className="lg:col-span-1 bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                          <span className="font-mono text-xs font-bold text-slate-500">
+                            {selectedRecord.grievance_id}
+                          </span>
+                          <span
+                            className={`text-[11px] px-2.5 py-0.5 rounded-md font-bold border ${getStageColor(
+                              selectedRecord.current_stage
+                            )}`}
+                          >
+                            {selectedRecord.current_stage}
+                          </span>
+                        </div>
+
+                        <div>
+                          <h3 className="font-bold text-sm text-ink leading-snug">
+                            {lang === "ta" ? selectedRecord.subject_ta : selectedRecord.subject_en}
+                          </h3>
+                          <span className="inline-block mt-1.5 text-[11px] font-semibold text-brand bg-brand-50 border border-brand/20 px-2 py-0.5 rounded">
+                            {selectedRecord.category}
+                          </span>
+                        </div>
+
+                        <div className="bg-paper rounded-lg border border-slate-100 p-3 space-y-2 text-xs">
+                          <div className="flex justify-between gap-2">
+                            <span className="text-slate-500">
+                              {lang === "ta" ? "மனுதாரர்:" : "Petitioner:"}
+                            </span>
+                            <span className="font-semibold text-ink">{selectedRecord.citizen_name}</span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-slate-500">
+                              {lang === "ta" ? "மாவட்டம்:" : "District:"}
+                            </span>
+                            <span className="font-semibold text-ink">{selectedRecord.district}</span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-slate-500">
+                              {lang === "ta" ? "துறை:" : "Department:"}
+                            </span>
+                            <span className="font-semibold text-ink text-right">
+                              {selectedRecord.department}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="text-slate-500">
+                              {lang === "ta" ? "பதிவு தேதி:" : "Registered:"}
+                            </span>
+                            <span className="font-mono text-ink">{selectedRecord.submission_date}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-between items-center bg-amber-50 p-3 rounded-lg border border-amber-200 text-xs">
+                          <span className="font-bold text-amber-900">
+                            {lang === "ta" ? "SLA கால வரம்பு:" : "Statutory SLA Due:"}
+                          </span>
+                          <span className="font-mono font-bold text-amber-900">
+                            {selectedRecord.sla_due_date} ({selectedRecord.sla_target_days}d)
+                          </span>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100 text-xs space-y-1">
+                          <span className="text-[11px] font-bold text-slate-400 block">
+                            {lang === "ta" ? "தற்போதைய பொறுப்பாளர்" : "Current Handling Officer"}
+                          </span>
+                          <p className="font-bold text-ink">{selectedRecord.handling_officer}</p>
+                          <p className="text-slate-500">{selectedRecord.handling_office}</p>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100 space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => setEscalatedId(selectedRecord.grievance_id)}
+                            className="w-full py-2 px-3 bg-paper hover:bg-amber-50 text-ink border border-slate-200 hover:border-amber-300 font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                          >
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                            <span>
+                              {lang === "ta" ? "தீவிர கவனத்திற்கு கொண்டுசெல்" : "Flag for SLA Escalation"}
+                            </span>
+                          </button>
+
+                          {escalatedId === selectedRecord.grievance_id && (
+                            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-1.5 font-semibold">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                              <span>
+                                Escalation flag logged with {selectedRecord.district} Collectorate Nodal Cell.
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Right Timeline */}
+                      <div className="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200">
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                          <h2 className="font-bold text-sm text-ink flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-brand" />
+                            <span>
+                              {lang === "ta"
+                                ? "நிலை வாரியான காலவரிசை & நடவடிக்கை பதிவு"
+                                : "Stage-by-Stage Lifecycle Timeline & ATR Log"}
+                            </span>
+                          </h2>
+                          <span className="font-mono text-xs text-slate-500 tabular-nums">
+                            {selectedRecord.timeline.filter((t) => t.isCompleted).length} /{" "}
+                            {selectedRecord.timeline.length}{" "}
+                            {lang === "ta" ? "நிலைகள்" : "Stages"}
+                          </span>
+                        </div>
+
+                        <div className="mt-5 relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                          {selectedRecord.timeline.map((step, idx) => (
+                            <div key={idx} className="relative">
+                              <div
+                                className={`absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold border-2 ${
+                                  step.isCompleted
+                                    ? "bg-emerald-600 border-white text-white"
+                                    : step.isCurrent
+                                    ? "bg-marigold border-white text-brand-ink"
+                                    : "bg-paper border-slate-300 text-slate-400"
+                                }`}
+                              >
+                                {step.isCompleted ? <CheckCircle className="w-3 h-3" /> : idx + 1}
+                              </div>
+
+                              <div
+                                className={`p-3.5 rounded-xl border text-xs ${
+                                  step.isCurrent
+                                    ? "bg-amber-50 border-amber-300"
+                                    : step.isCompleted
+                                    ? "bg-paper border-slate-200"
+                                    : "bg-white border-dashed border-slate-200 opacity-70"
+                                }`}
+                              >
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-bold text-ink">
+                                      {lang === "ta" ? step.label_ta : step.label_en}
+                                    </span>
+                                    <span
+                                      className={`text-[11px] px-2 py-0.5 rounded border font-mono font-bold ${getStageColor(
+                                        step.stage
+                                      )}`}
+                                    >
+                                      {step.stage}
+                                    </span>
+                                  </div>
+                                  <span className="font-mono text-[11px] text-slate-500">
+                                    {step.timestamp}
+                                  </span>
+                                </div>
+
+                                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
+                                  <span className="inline-flex items-center gap-1">
+                                    <User className="w-3 h-3 text-slate-400" />
+                                    <strong className="font-semibold text-ink">{step.officer}</strong>
+                                  </span>
+                                  <span className="inline-flex items-center gap-1">
+                                    <Building className="w-3 h-3 text-slate-400" />
+                                    <span>{step.department}</span>
+                                  </span>
+                                </div>
+
+                                <p className="mt-2 text-ink bg-white p-2.5 rounded-lg border border-slate-200">
+                                  {lang === "ta" ? step.remarks_ta : step.remarks_en}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-white p-10 rounded-xl border border-slate-200 text-center space-y-3">
+                      <AlertCircle className="w-10 h-10 text-amber-500 mx-auto" />
+                      <h3 className="text-base font-bold text-ink">
+                        {lang === "ta" ? "மனு கண்டுபிடிக்கப்படவில்லை" : "Grievance Record Not Found"}
+                      </h3>
+                      <p className="text-xs text-slate-500 max-w-md mx-auto">
+                        {lang === "ta"
+                          ? `மனு எண் '${searchedId}' போர்ட்டலில் காணப்படவில்லை. தயவுசெய்து சரியான குறிப்பு எண்ணை உள்ளிடவும்.`
+                          : `Reference '${searchedId}' did not match active sample records. Select a sample petition above or dial 1100.`}
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Official Worklist (shown on worklist tab OR in official workspace) */}
+              {(activeTab === "worklist" || workspace === "official") && (
+                <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="font-bold text-sm text-ink flex items-center gap-2">
+                        <ShieldAlert className="w-4 h-4 text-brand" />
+                        <span>
+                          {lang === "ta"
+                            ? "துறைவாரி நிலுவை மனுக்கள் (அதிகாரப்பூர்வ பணிப்பட்டியல்)"
+                            : "Department Grievance Worklist (Official Queue)"}
+                        </span>
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {lang === "ta"
+                          ? "SLA காலக்கெடு அடிப்படையில் மனுக்களை ஆய்வு செய்யவும்."
+                          : "Filter pending and resolved petitions by statutory lifecycle stage."}
+                      </p>
+                    </div>
+
+                    <SearchableSelect
+                      size="sm"
+                      menuAlign="right"
+                      value={filterStage}
+                      onChange={setFilterStage}
+                      ariaLabel={lang === "ta" ? "நிலையைத் தேர்ந்தெடுக்கவும்" : "Filter by Stage"}
+                      searchPlaceholder={lang === "ta" ? "நிலை தேடுக..." : "Search stage..."}
+                      emptyMessage={lang === "ta" ? "நிலை இல்லை" : "No matching stage"}
+                      className="w-full sm:w-56"
+                      options={[
+                        { value: "ALL", label: lang === "ta" ? "அனைத்து நிலைகள்" : "All Stages" },
+                        { value: "IN PROGRESS", label: "IN PROGRESS" },
+                        { value: "RESOLVED", label: "RESOLVED" },
+                      ]}
+                    />
+                  </div>
+
+                  <div className="overflow-x-auto scroll-thin">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-paper border-b border-slate-200 text-slate-500 font-bold">
+                          <th className="py-2.5 px-3">Grievance ID</th>
+                          <th className="py-2.5 px-3">Petitioner & District</th>
+                          <th className="py-2.5 px-3">Subject & Dept</th>
+                          <th className="py-2.5 px-3">SLA Status</th>
+                          <th className="py-2.5 px-3">Stage</th>
+                          <th className="py-2.5 px-3 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {worklistRecords.map((rec) => (
+                          <tr key={rec.grievance_id} className="hover:bg-paper transition-colors">
+                            <td className="py-3 px-3 font-mono font-bold text-brand whitespace-nowrap">
+                              {rec.grievance_id}
+                            </td>
+                            <td className="py-3 px-3">
+                              <div className="font-bold text-ink">{rec.citizen_name}</div>
+                              <div className="text-slate-500">{rec.district}</div>
+                            </td>
+                            <td className="py-3 px-3 min-w-[240px]">
+                              <div className="font-medium text-ink">{rec.subject_en}</div>
+                              <div className="text-slate-500">{rec.department}</div>
+                            </td>
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span
+                                className={`px-2 py-0.5 rounded font-bold border ${
+                                  rec.sla_status.startsWith("OVERDUE")
+                                    ? "bg-red-50 text-red-700 border-red-200"
+                                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                }`}
+                              >
+                                {rec.sla_status}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 whitespace-nowrap">
+                              <span
+                                className={`px-2 py-0.5 rounded font-bold border ${getStageColor(
+                                  rec.current_stage
+                                )}`}
+                              >
+                                {rec.current_stage}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSearchInput(rec.grievance_id);
+                                  setSearchedId(rec.grievance_id);
+                                  setSelectedRecord(rec);
+                                  setActiveTab("track");
+                                }}
+                                className="px-3 py-1 bg-brand hover:bg-brand-hover text-white rounded-lg font-bold transition-colors"
+                              >
+                                Inspect
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </AppShell>
   );

@@ -9,8 +9,14 @@ const SYNC_EVENT = "tngov:theme-change";
 
 function applyRootTheme(mode: ThemeMode) {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = mode;
-  document.documentElement.classList.toggle("dark", mode === "dark");
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  root.dataset.theme = mode;
+  root.classList.toggle("dark", mode === "dark");
+  void root.offsetHeight;
+  requestAnimationFrame(() => {
+    root.classList.remove("theme-switching");
+  });
 }
 
 export function useTheme() {

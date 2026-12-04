@@ -9,9 +9,9 @@ interface FooterProps {
 
 export default function FooterSitemap({ lang }: FooterProps) {
   return (
-    <footer id="sitemap" className="surface-dark w-full bg-brand-ink text-slate-300 text-xs pt-12 pb-8 border-t-2 border-brand relative">
+    <footer id="sitemap" className="surface-dark w-full bg-brand-ink text-slate-300 text-xs py-10 border-t-2 border-brand relative">
       <div className="absolute top-0 left-0 right-0 h-[3px] bg-marigold w-32" aria-hidden="true" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Categorized Sitemap Columns */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 pb-10 border-b border-slate-800">
           {/* Column 1: Government & Administration */}

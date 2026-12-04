@@ -656,12 +656,12 @@ export default function AppShell({
           data-enter-page=""
           className="flex-1 min-w-0 min-h-0 md:overflow-y-auto scroll-smooth flex flex-col focus:outline-none"
         >
-          {children}
+          <div className="flex-auto shrink-0 w-full">{children}</div>
 
           {/* Unified Footer */}
           <footer
             role="contentinfo"
-            className="surface-dark border-t-2 mt-auto px-4 py-6 md:px-6 md:py-8 bg-brand-ink border-brand text-slate-300"
+            className="surface-dark shrink-0 border-t-2 mt-auto px-4 py-6 md:px-6 md:py-8 bg-brand-ink border-brand text-slate-300"
           >
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
               <div className="space-y-2">
