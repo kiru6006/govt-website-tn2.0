@@ -206,7 +206,7 @@ export default function SearchableSelect({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full pl-8 pr-7 py-1.5 bg-white border border-slate-200 focus:border-brand rounded-md text-xs text-ink placeholder:text-slate-400 focus:outline-none"
+                className="w-full pl-8 pr-9 py-2.5 lg:py-1.5 bg-white border border-slate-200 focus:border-brand rounded-md text-base lg:text-xs text-ink placeholder:text-slate-400 focus:outline-none"
               />
               {query && (
                 <button
@@ -216,7 +216,7 @@ export default function SearchableSelect({
                     inputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-ink hover:bg-slate-100"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2 lg:p-0.5 rounded text-slate-400 hover:text-ink hover:bg-slate-100"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -247,7 +247,7 @@ export default function SearchableSelect({
                     data-option-index={idx}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     onClick={() => selectOption(opt)}
-                    className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                    className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-2.5 lg:py-1.5 rounded-lg text-[13px] lg:text-xs transition-colors ${
                       isSelected
                         ? "bg-brand-50 text-brand font-semibold"
                         : isHighlighted
