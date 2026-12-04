@@ -147,6 +147,21 @@ export default function GovernmentHeader({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Mobile drawer: lock page scroll while it is open and drop it if the viewport grows to desktop
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setMobileMenuOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [mobileMenuOpen]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = headerSearch.trim();
@@ -202,7 +217,7 @@ export default function GovernmentHeader({
                 onClick={onToggleSidebar}
                 title={`Toggle sidebar (Ctrl+B) - Currently ${sidebarCollapsed ? "Collapsed" : "Expanded"}`}
                 aria-label={`Toggle left sidebar - currently ${sidebarCollapsed ? "collapsed" : "expanded"}`}
-                className="hidden md:inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-slate-400 hover:bg-slate-50 shrink-0 transition-colors"
+                className="hidden lg:inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-slate-400 hover:bg-slate-50 shrink-0 transition-colors"
               >
                 {sidebarCollapsed ? (
                   <PanelLeftOpen className="w-4 h-4" />
@@ -217,7 +232,7 @@ export default function GovernmentHeader({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
+                className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation-drawer"
                 aria-label={lang === "ta" ? "முழு மெனுவை திறக்க" : "Open Navigation Menu"}
@@ -257,7 +272,7 @@ export default function GovernmentHeader({
 
           <div className="flex flex-nowrap items-center gap-2 shrink-0">
             {/* Ink directory capsule: three menus, then the marigold action */}
-            <div className="inline-flex items-stretch h-8 rounded-md bg-brand-ink text-white">
+            <div className="inline-flex items-stretch h-10 lg:h-8 rounded-md bg-brand-ink text-white">
               {/* In-Page Sections Dropdown: Direct Navigation to Homepage Sections */}
               <div ref={sectionsRef} className="relative hidden h-full sm:block">
                 <button
@@ -613,6 +628,9 @@ export default function GovernmentHeader({
           aria-modal="true"
           aria-label="Mobile Navigation Drawer"
           className="lg:hidden fixed inset-0 z-50 bg-slate-950/60 flex flex-col justify-start m-fade"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileMenuOpen(false);
+          }}
         >
           <div className="w-full max-w-sm bg-white h-full border-r border-slate-200 flex flex-col overflow-y-auto m-sheet scroll-thin">
             {/* Drawer Header */}
@@ -635,7 +653,7 @@ export default function GovernmentHeader({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-deep"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-deep"
                 aria-label="Close Mobile Menu"
               >
                 <X className="w-5 h-5" />
@@ -647,7 +665,7 @@ export default function GovernmentHeader({
               <Link
                 href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block p-2.5 font-bold text-sm text-slate-900 hover:bg-slate-100 rounded-lg"
+                className="block p-3 font-bold text-sm text-slate-900 hover:bg-slate-100 rounded-lg"
               >
                 {lang === "ta" ? "முகப்பு (Home)" : "Home"}
               </Link>
@@ -662,7 +680,7 @@ export default function GovernmentHeader({
                       onClick={() =>
                         setExpandedMobileCategory(isExpanded ? null : nav.id)
                       }
-                      className="w-full flex justify-between items-center p-3 text-left bg-slate-50 hover:bg-slate-100 font-bold text-xs tracking-wide text-slate-800"
+                      className="w-full min-h-11 flex justify-between items-center p-3 text-left bg-slate-50 hover:bg-slate-100 font-bold text-[13px] tracking-wide text-slate-800"
                       aria-expanded={isExpanded}
                     >
                       <span>{lang === "ta" ? nav.label_ta : nav.label_en}</span>
@@ -686,7 +704,7 @@ export default function GovernmentHeader({
                                   <Link
                                     href={item.href}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="block py-1 text-slate-600 hover:text-brand-deep font-medium"
+                                    className="block py-2 text-[13px] text-slate-600 hover:text-brand-deep font-medium"
                                   >
                                     {lang === "ta" ? item.title_ta : item.title_en}
                                   </Link>
@@ -699,7 +717,7 @@ export default function GovernmentHeader({
                           <Link
                             href={nav.href}
                             onClick={() => setMobileMenuOpen(false)}
-                            className="font-bold text-xs text-brand block"
+                            className="font-bold text-[13px] text-brand block py-2"
                           >
                             {lang === "ta"
                               ? `${nav.label_ta} முழு விவரம் →`
@@ -720,28 +738,28 @@ export default function GovernmentHeader({
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <a
                     href="tel:1100"
-                    className="flex items-center gap-1.5 p-2 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold"
+                    className="flex items-center gap-1.5 p-3 min-h-11 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold"
                   >
                     <PhoneCall className="w-3.5 h-3.5 text-amber-700" />
                     <span>CM 1100</span>
                   </a>
                   <a
                     href="tel:108"
-                    className="flex items-center gap-1.5 p-2 rounded bg-red-50 text-red-900 border border-red-200 font-bold"
+                    className="flex items-center gap-1.5 p-3 min-h-11 rounded bg-red-50 text-red-900 border border-red-200 font-bold"
                   >
                     <PhoneCall className="w-3.5 h-3.5 text-red-700" />
                     <span>108 Medical</span>
                   </a>
                   <a
                     href="tel:100"
-                    className="flex items-center gap-1.5 p-2 rounded bg-blue-50 text-blue-900 border border-blue-200 font-bold"
+                    className="flex items-center gap-1.5 p-3 min-h-11 rounded bg-blue-50 text-blue-900 border border-blue-200 font-bold"
                   >
                     <PhoneCall className="w-3.5 h-3.5 text-blue-700" />
                     <span>100 Police</span>
                   </a>
                   <a
                     href="tel:181"
-                    className="flex items-center gap-1.5 p-2 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-bold"
+                    className="flex items-center gap-1.5 p-3 min-h-11 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-bold"
                   >
                     <PhoneCall className="w-3.5 h-3.5 text-amber-700" />
                     <span>181 Women</span>

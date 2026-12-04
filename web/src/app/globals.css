@@ -949,3 +949,211 @@ html[data-theme="dark"] .surface-dark .surface-card {
 html[data-theme="dark"] .surface-dark .surface-card::placeholder {
   color: #8c98ae;
 }
+
+/* --------------------------------------------------------------------------
+   MOBILE / TOUCH LAYER (homepage)
+   Scoped to .home-mobile (root of the homepage). Phones and tablets get
+   ~40-44px touch targets, 16px form fields (no iOS focus-zoom), readable
+   micro-text and a two-row top bar. lg+ (desktop) is untouched.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .home-mobile .chip,
+  .home-mobile .tab-flat {
+    min-height: 2.5rem;
+  }
+  .home-mobile .btn--sm {
+    min-height: 2.75rem;
+  }
+  .home-mobile .seg--compact,
+  .home-mobile .font-sizer--compact {
+    height: 2.75rem;
+  }
+  .home-mobile .seg--compact > button,
+  .home-mobile .font-sizer--compact > button {
+    min-height: 2.25rem;
+  }
+  .home-mobile .font-sizer--compact {
+    width: 7.5rem;
+  }
+  .home-mobile button[aria-label^="Switch to"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  /* Sticky section pills: a touch shorter so the bar leaves room for content */
+  .home-mobile nav[aria-label="Homepage Sections Quick Navigation"] .tab-flat {
+    min-height: 2.5rem;
+  }
+  /* Micro-text: nothing below 12px on touch devices */
+  .home-mobile [class*="text-[11px]"],
+  .home-mobile [class*="text-[calc(11px"] {
+    font-size: calc(0.75rem * var(--font-scale));
+  }
+  /* Footer links: full-height tap rows */
+  .home-mobile #sitemap ul a,
+  .home-mobile #sitemap .flex-wrap a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+  .home-mobile #sitemap ul.space-y-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .home-mobile #sitemap ul a {
+    font-size: calc(0.8125rem * var(--font-scale));
+  }
+}
+
+@media (max-width: 767px) {
+  /* 16px fields stop iOS Safari zooming the page on focus */
+  .home-mobile input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .home-mobile select,
+  .home-mobile textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Top bar: brand on row one, controls on row two. The workspace switch takes the spare width. */
+  .home-mobile .home-topbar-controls .seg--compact:first-child {
+    flex: 1 1 0%;
+    width: auto;
+    min-width: 0;
+  }
+  .home-mobile .home-topbar-controls .seg--compact:first-child > button {
+    padding-inline: 0.25rem;
+  }
+  .home-mobile .home-topbar-controls .seg--compact:nth-child(2) {
+    width: 5.5rem;
+  }
+}
+
+@media (max-width: 359px) {
+  /* Very narrow phones: workspace switch gets its own row so Tamil labels never clip */
+  .home-mobile .home-topbar-controls > div {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .home-mobile .home-topbar-controls .seg--compact:first-child {
+    flex: 1 1 100%;
+  }
+  .home-mobile .home-topbar-controls .seg--compact:first-child > button {
+    padding-inline: 0.625rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Back-to-top: fixed cobalt control, shown after the page has been scrolled
+   -------------------------------------------------------------------------- */
+.back-to-top {
+  position: fixed;
+  z-index: 25;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  color: #fff;
+  border: 1px solid var(--hairline-strong);
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity var(--m-panel) var(--ease), transform var(--m-panel) var(--ease), background-color var(--m-in) var(--ease);
+}
+.back-to-top::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--color-marigold);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.back-to-top:hover {
+  background: var(--color-brand-hover);
+}
+html[data-theme="dark"] .back-to-top {
+  background: #2558e6;
+  border-color: rgb(255 255 255 / 0.22);
+  color: #fff;
+}
+html[data-theme="dark"] .back-to-top:hover {
+  background: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Homepage card rows: a single snap-scrolling strip below lg
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .home-mobile .card-hscroll {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    gap: 1rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-block: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(20 24 33 / 0.28) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .home-mobile .card-hscroll::-webkit-scrollbar {
+    height: 4px;
+  }
+  .home-mobile .card-hscroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .home-mobile .card-hscroll::-webkit-scrollbar-thumb {
+    background: rgb(20 24 33 / 0.28);
+    border-radius: 4px;
+  }
+  .home-mobile .card-hscroll > * {
+    flex: 0 0 82vw;
+    width: 82vw;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .home-mobile .card-hscroll {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+    scroll-padding-inline: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-mobile .card-hscroll {
+    scroll-snap-type: none;
+  }
+}
+
+html[data-theme="dark"] .card-hscroll {
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+}
+html[data-theme="dark"] .card-hscroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.28);
+}

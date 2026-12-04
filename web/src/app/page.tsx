@@ -50,6 +50,7 @@ import QuickAccessBar from "@/components/navigation/QuickAccessBar";
 import FooterSitemap from "@/components/navigation/FooterSitemap";
 import StandardHeaderControls from "@/components/navigation/StandardHeaderControls";
 import SearchableSelect from "@/components/ui/SearchableSelect";
+import BackToTop from "@/components/ui/BackToTop";
 
 import {
   MOST_USED_SERVICES,
@@ -493,19 +494,19 @@ export default function Home() {
     INLINE_SERVICE_CATEGORIES[0];
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col font-sans transition-colors bg-paper text-ink">
+    <div className="home-mobile min-h-screen lg:h-screen lg:overflow-hidden flex flex-col font-sans transition-colors bg-paper text-ink">
       {/* =========================================================================
           SECTION 1 & 2: STANDARD UNIFIED TOP BAR + COMPACT PORTAL SUB-NAV
           ========================================================================= */}
-      <header className="sticky top-0 md:static shrink-0 relative z-40 bg-white">
+      <header className="shrink-0 relative z-40 lg:static bg-white">
         {/* 1. Standard Top Header Bar (Matches AppShell across entire website) */}
-        <div className="border-b border-slate-200 bg-white text-ink flex items-center justify-between px-3 md:px-4 py-2 select-none gap-2">
-          <div className="flex items-center gap-2 md:gap-3 min-w-0">
+        <div className="border-b border-slate-200 bg-white text-ink flex flex-wrap items-center justify-between px-3 md:px-4 py-2 select-none gap-2">
+          <div className="flex items-center gap-2 md:gap-3 min-w-0 max-sm:w-full">
             <Link
               href="/"
-              className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand rounded min-w-0"
+              className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand rounded min-w-0 max-lg:min-h-11"
             >
-              <div className="emblem-plate w-8 h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+              <div className="emblem-plate w-10 h-10 md:w-8 md:h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
                 <img
                   src={`${process.env.NODE_ENV === "production" ? (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0") : ""}/tn-emblem.png`}
                   alt="TN Emblem"
@@ -516,10 +517,10 @@ export default function Home() {
                 />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-bold text-xs md:text-sm text-brand leading-tight truncate">
+                <span className="font-bold text-sm text-brand leading-tight truncate">
                   {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
                 </span>
-                <span className="text-xs text-slate-500 hidden sm:inline leading-tight truncate">
+                <span className="text-xs text-slate-500 leading-tight truncate">
                   {lang === "ta"
                     ? "டிஜிட்டல் பொது சேவை தளம் 2.0"
                     : "Digital Portal 2.0 | GIGW 3.0 Verified"}
@@ -528,12 +529,14 @@ export default function Home() {
             </Link>
           </div>
 
-          <StandardHeaderControls
-            workspace={workspace}
-            onWorkspaceChange={setWorkspace}
-            lang={lang}
-            onLanguageChange={setLang}
-          />
+          <div className="home-topbar-controls w-full sm:w-auto sm:ml-auto">
+            <StandardHeaderControls
+              workspace={workspace}
+              onWorkspaceChange={setWorkspace}
+              lang={lang}
+              onLanguageChange={setLang}
+            />
+          </div>
         </div>
 
         {/* 2. Compact Secondary Strip: Quick Access & Sections/Contacts/Departments Menus */}
@@ -556,11 +559,11 @@ export default function Home() {
       </header>
 
       {/* 2-COLUMN APPLICATION SHELL: FIXED LEFT SIDEBAR + INDEPENDENTLY SCROLLABLE MAIN CONTENT */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex-1 flex lg:min-h-0 lg:overflow-hidden">
         {/* DESKTOP FIXED LEFT SIDEBAR */}
         <aside
           aria-label="Main Navigation"
-          className={`hidden md:flex flex-col flex-shrink-0 h-full min-h-0 overflow-hidden transition-all duration-200 border-r border-slate-200 bg-white text-slate-700 select-none ${
+          className={`hidden lg:flex flex-col flex-shrink-0 h-full min-h-0 overflow-hidden transition-all duration-200 border-r border-slate-200 bg-white text-slate-700 select-none ${
             sidebarCollapsed ? "w-[64px]" : "w-[224px]"
           }`}
         >
@@ -681,7 +684,7 @@ export default function Home() {
         <main
           ref={mainRef}
           id="main-content"
-          className="flex-1 min-w-0 min-h-0 md:overflow-y-auto scroll-smooth focus:outline-none"
+          className="flex-1 min-w-0 min-h-0 lg:overflow-y-auto scroll-smooth focus:outline-none"
         >
           {/* =========================================================================
               SECTION 3: CITIZEN SEARCH HERO (Flat Kolam Architectural Hero)
@@ -690,7 +693,7 @@ export default function Home() {
             id="hero-search"
             data-enter=""
             aria-label="Citizen Search Hero"
-            className="surface-dark relative w-full bg-brand-ink text-white py-8 sm:py-10 border-b border-slate-800 overflow-hidden scroll-mt-14"
+            className="surface-dark relative w-full bg-brand-ink text-white py-8 sm:py-10 border-b border-slate-800 overflow-hidden scroll-mt-20 lg:scroll-mt-14"
           >
             {/* Flat Kolam dot field */}
             <div
@@ -703,7 +706,7 @@ export default function Home() {
               viewBox="0 0 360 360"
               fill="none"
               aria-hidden="true"
-              className="kolam-art pointer-events-none select-none hidden md:block absolute -right-10 top-1/2 -translate-y-1/2 w-[360px] h-[360px] opacity-40"
+              className="kolam-art pointer-events-none select-none hidden lg:block absolute -right-10 top-1/2 -translate-y-1/2 w-[360px] h-[360px] opacity-40"
             >
               <rect
                 x="60"
@@ -812,9 +815,9 @@ export default function Home() {
                       ? "உதாரணம்: வருமானச் சான்றிதழ், பட்டா மாறுதல், மகளிர் உரிமைத் தொகை..."
                       : "e.g., Income Certificate, Patta Transfer, Pudhumai Penn, Collector..."
                   }
-                  className="surface-card w-full pl-11 pr-36 py-3 text-ink bg-white rounded-xl border border-white/20 text-xs sm:text-sm focus:outline-none"
+                  className="surface-card w-full pl-11 pr-28 sm:pr-36 py-3.5 sm:py-3 text-ink bg-white rounded-xl border border-white/20 text-base sm:text-sm focus:outline-none"
                 />
-                <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
+                <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-4 sm:top-3" />
                 <button
                   type="submit"
                   className="btn btn--primary btn--sm absolute right-1.5 top-1.5 bottom-1.5"
@@ -829,7 +832,7 @@ export default function Home() {
                 style={{ "--i": 3 } as React.CSSProperties}
                 className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs"
               >
-                <span className="text-slate-300 font-semibold">
+                <span className="text-slate-300 font-semibold max-sm:w-full">
                   {lang === "ta" ? "பிரபலமான தேடல்கள்:" : "Popular Searches:"}
                 </span>
                 {[
@@ -855,7 +858,7 @@ export default function Home() {
 
                 <Link
                   href="/services"
-                  className="font-bold text-marigold hover:text-white inline-flex items-center gap-1 ml-2"
+                  className="font-bold text-marigold hover:text-white inline-flex items-center gap-1 ml-2 max-lg:min-h-11"
                 >
                   <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -888,12 +891,12 @@ export default function Home() {
                 ].map((fact, idx) => (
                   <div
                     key={idx}
-                    className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 flex items-baseline gap-2"
+                    className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 flex items-center sm:items-baseline gap-2"
                   >
-                    <span className="font-mono font-bold text-sm text-marigold">
+                    <span className="font-mono font-bold text-sm text-marigold shrink-0">
                       {fact.stat}
                     </span>
-                    <span className="text-xs text-slate-200 truncate">{fact.label}</span>
+                    <span className="text-xs leading-tight text-slate-200 sm:truncate">{fact.label}</span>
                   </div>
                 ))}
               </div>
@@ -905,7 +908,7 @@ export default function Home() {
                   aria-label="Citizen Search Results"
                   className="surface-card max-w-2xl mx-auto text-left bg-white text-ink rounded-xl p-4 border border-brand flex flex-col gap-3 m-panel"
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -934,14 +937,14 @@ export default function Home() {
                       )}
                     </div>
                   )}
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
                       <FileCheck2 className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
                       <span>{lang === "ta" ? "சரிபார்க்கப்பட்ட அரசு தகவல்" : "Verified Charter Entry"}</span>
                     </span>
                     <Link
                       href={aiResult.url}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
+                      className="inline-flex h-11 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
                     >
                       <span>{lang === "ta" ? "விண்ணப்பிக்கவும்" : "Proceed"}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -957,7 +960,7 @@ export default function Home() {
           <nav
             ref={jumpNavRef}
             aria-label="Homepage Sections Quick Navigation"
-            className="sticky top-0 z-30 w-full bg-white border-b border-slate-200 py-2.5"
+            className="sticky top-0 z-30 w-full bg-white border-b border-slate-200 py-2 sm:py-2.5"
           >
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 overflow-x-auto scroll-thin">
               <span className="text-xs font-bold text-slate-500 shrink-0 hidden sm:inline">
@@ -1000,7 +1003,7 @@ export default function Home() {
         <section
           id="popular-services"
           aria-label="Popular Services"
-          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {(() => {
@@ -1040,7 +1043,7 @@ export default function Home() {
                         type="button"
                         aria-pressed={popularServicesView === "card"}
                         onClick={() => setPopularServicesView("card")}
-                        className="inline-flex !min-h-0 h-[calc(30px*var(--font-scale)-6px)] items-center gap-1.5 !px-2.5 !text-[calc(11px*var(--font-scale))] leading-none font-semibold"
+                        className="inline-flex !min-h-0 max-lg:!min-h-10 h-[calc(30px*var(--font-scale)-6px)] items-center gap-1.5 !px-2.5 !text-[calc(11px*var(--font-scale))] leading-none font-semibold"
                       >
                         <LayoutGrid className="h-3.5 w-3.5" />
                         <span>{lang === "ta" ? "அட்டை" : "Cards"}</span>
@@ -1049,7 +1052,7 @@ export default function Home() {
                         type="button"
                         aria-pressed={popularServicesView === "list"}
                         onClick={() => setPopularServicesView("list")}
-                        className="inline-flex !min-h-0 h-[calc(30px*var(--font-scale)-6px)] items-center gap-1.5 !px-2.5 !text-[calc(11px*var(--font-scale))] leading-none font-semibold"
+                        className="inline-flex !min-h-0 max-lg:!min-h-10 h-[calc(30px*var(--font-scale)-6px)] items-center gap-1.5 !px-2.5 !text-[calc(11px*var(--font-scale))] leading-none font-semibold"
                       >
                         <List className="h-3.5 w-3.5" />
                         <span>{lang === "ta" ? "பட்டியல்" : "List"}</span>
@@ -1057,7 +1060,7 @@ export default function Home() {
                     </div>
                     <Link
                       href="/services"
-                      className="inline-flex h-[calc(30px*var(--font-scale))] items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap"
+                      className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap"
                     >
                       <span>{lang === "ta" ? "அனைத்து 250+ சேவைகள்" : "All 250+ Services"}</span>
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1101,7 +1104,7 @@ export default function Home() {
                 </div>
 
                 {popularServicesView === "card" ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="card-hscroll grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {visibleServices.map((srv) => {
                       const title = lang === "ta" ? srv.title_ta : srv.title_en;
                       const dept = lang === "ta" ? srv.dept_ta : srv.dept_en;
@@ -1153,7 +1156,7 @@ export default function Home() {
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>
@@ -1162,7 +1165,7 @@ export default function Home() {
                                   : lang === "ta" ? "இ-சேவை விவரம்" : "Online Service"}
                               </span>
                             </span>
-                            <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                            <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                               <span>
                                 {external
                                   ? lang === "ta" ? "திறக்க" : "Open"
@@ -1202,7 +1205,7 @@ export default function Home() {
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
-                              <h4 className="truncate text-[15px] font-bold leading-5 text-ink">{title}</h4>
+                              <h4 className="max-sm:line-clamp-2 sm:truncate text-[15px] font-bold leading-5 text-ink">{title}</h4>
                               <p className="truncate text-[13px] text-slate-600">{dept}</p>
                             </div>
                             <span className={`col-start-2 text-[13px] font-bold md:col-start-auto ${free ? "text-emerald-800" : "text-ink"}`}>
@@ -1220,7 +1223,7 @@ export default function Home() {
                                   ? `${title}க்கு விண்ணப்பிக்க${external ? ". துறை இணையதளம் திறக்கும்" : ""}`
                                   : `Apply for ${title}${external ? ". Opens the department website" : ""}`
                               }
-                              className="col-start-2 inline-flex h-8 items-center justify-center gap-1.5 justify-self-start rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white hover:bg-brand md:col-start-auto md:justify-self-end"
+                              className="col-start-2 inline-flex h-11 lg:h-8 items-center justify-center gap-1.5 justify-self-start rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white hover:bg-brand md:col-start-auto md:justify-self-end"
                             >
                               <span>{lang === "ta" ? "விண்ணப்பிக்க" : "Apply"}</span>
                               {external ? <ExternalLink className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}
@@ -1243,7 +1246,7 @@ export default function Home() {
         <section
           id="services-by-category"
           aria-label="Browse All Services by Category"
-          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -1267,14 +1270,14 @@ export default function Home() {
               </div>
               <Link
                 href="/services"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "முழு பட்டியல்" : "Service Master"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+            <div className="card-hscroll grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
               {INLINE_SERVICE_CATEGORIES.map((cat, idx) => {
                 const IconComp = iconMap[cat.iconName] || FileText;
                 const active = inlineCategoryTab === cat.id;
@@ -1289,7 +1292,7 @@ export default function Home() {
                       const el = document.getElementById("service-action-panel");
                       if (el) el.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className={`group card-lift flex flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${
+                    className={`group card-lift flex flex-col justify-between gap-3 rounded-xl border p-3 sm:p-4 text-left transition-colors ${
                       active
                         ? "border-brand-ink bg-brand-ink text-white"
                         : "border-slate-200 bg-white text-ink hover:border-brand"
@@ -1314,7 +1317,7 @@ export default function Home() {
                       </span>
                     </div>
                     <span
-                      className={`text-[13px] font-bold leading-snug line-clamp-2 ${
+                      className={`text-[13px] font-bold leading-snug line-clamp-2 break-words ${
                         active ? "text-white" : "text-ink group-hover:text-brand"
                       }`}
                     >
@@ -1342,7 +1345,7 @@ export default function Home() {
         <section
           id="service-action-panel"
           aria-label="Service Action Panel"
-          className="w-full bg-brand-50 border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-brand-50 border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -1366,7 +1369,7 @@ export default function Home() {
               </div>
               <Link
                 href="/services"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து சேவைப் பட்டியல்" : "Full Service Charter"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1374,7 +1377,7 @@ export default function Home() {
             </div>
 
             {/* Inline Service Action Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {currentInlineCategory.services.map((srv, idx) => {
                 const CatIcon = iconMap[currentInlineCategory.iconName] || FileText;
                 const name = lang === "ta" ? srv.name_ta : srv.name_en;
@@ -1415,10 +1418,10 @@ export default function Home() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                       <Link
                         href={srv.detail_url}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-brand"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-brand max-lg:min-h-11"
                       >
                         <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{lang === "ta" ? "ஆவணப் பட்டியல்" : "Checklist"}</span>
@@ -1431,7 +1434,7 @@ export default function Home() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={lang === "ta" ? `${name} நிலை அறிய` : `Track ${name}`}
-                            className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-ink"
+                            className="inline-flex h-11 lg:h-8 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-ink"
                           >
                             {lang === "ta" ? "நிலை" : "Track"}
                           </a>
@@ -1445,7 +1448,7 @@ export default function Home() {
                               ? `${name}க்கு விண்ணப்பிக்க. துறை இணையதளம் திறக்கும்`
                               : `Apply for ${name}. Opens the department website`
                           }
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
+                          className="inline-flex h-11 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
                         >
                           <span>{lang === "ta" ? "விண்ணப்பிக்க" : "Apply"}</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -1465,7 +1468,7 @@ export default function Home() {
         <section
           id="life-situations"
           aria-label="Browse by Life Situation"
-          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -1489,14 +1492,14 @@ export default function Home() {
               </div>
               <Link
                 href="/schemes"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து நலத்திட்டங்கள்" : "View All Schemes"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {LIFE_SITUATIONS_DATA.map((item, idx) => {
               const meta = LIFE_SITUATION_META[item.id];
               const SituationIcon = meta?.icon || Users;
@@ -1542,13 +1545,13 @@ export default function Home() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                       <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{lang === "ta" ? "தகுதி & பலன்கள்" : "Eligibility & DBT"}</span>
                     </span>
 
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                    <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                       <span>{lang === "ta" ? "திட்டங்கள்" : "Explore"}</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -1569,7 +1572,7 @@ export default function Home() {
         <section
           id="contact-directory-preview"
           aria-label="Government Contact Directory"
-          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -1593,7 +1596,7 @@ export default function Home() {
               </div>
               <Link
                 href="/contact-directory"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "முழு கையேடு தேடல்" : "Full Directory Search"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1612,9 +1615,9 @@ export default function Home() {
                       ? "அதிகாரி பெயர், பதவி, துறை அல்லது மாவட்டத்தை உள்ளிடவும்..."
                       : "Search official by Name, Designation, Department, or District..."
                   }
-                  className="w-full pl-10 pr-28 py-2.5 text-xs sm:text-sm bg-paper border border-slate-200 rounded-xl focus:border-brand focus:outline-none text-ink"
+                  className="w-full pl-10 pr-28 py-3.5 lg:py-2.5 text-base sm:text-sm bg-paper border border-slate-200 rounded-xl focus:border-brand focus:outline-none text-ink"
                 />
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" aria-hidden="true" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-4 lg:top-3 pointer-events-none" aria-hidden="true" />
                 <Link
                   href={`/contact-directory?q=${encodeURIComponent(dirSearchQuery)}`}
                   className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-brand-ink hover:bg-brand text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 justify-center transition-colors"
@@ -1626,7 +1629,7 @@ export default function Home() {
             </div>
 
             {/* Quick Category Cards for Directory */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
                 {
                   title_en: "Council of Ministers",
@@ -1736,12 +1739,12 @@ export default function Home() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                         <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{lang === "ta" ? "சரிபார்க்கப்பட்ட பட்டியல்" : "Verified Roster"}</span>
                       </span>
-                      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                      <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                         <span>{lang === "ta" ? "பார்க்க" : "Browse"}</span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                       </span>
@@ -1759,7 +1762,7 @@ export default function Home() {
         <section
           id="governance-admin"
           aria-label="Government and Administration"
-          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -1783,14 +1786,14 @@ export default function Home() {
               </div>
               <Link
                 href="/departments"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து 45 துறைகள்" : "All 45 Departments"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="card-hscroll grid grid-cols-1 md:grid-cols-3 gap-4">
             {CONSTITUTIONAL_PILLARS.map((pillar, pIdx) => {
               const PillarIcon =
                 pillar.id === "pillar-exec"
@@ -1835,12 +1838,12 @@ export default function Home() {
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                       <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{lang === "ta" ? "அரசியலமைப்புப் பிரிவு" : "Constitutional Wing"}</span>
                     </span>
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                    <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                       <span>{lang === "ta" ? "விவரம்" : "Details"}</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
@@ -1858,7 +1861,7 @@ export default function Home() {
         <section
           id="districts-departments"
           aria-label="Departments and Districts"
-          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -1882,7 +1885,7 @@ export default function Home() {
               </div>
               <Link
                 href="/districts"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து மாவட்ட பக்கங்கள்" : "All District Portals"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1923,7 +1926,7 @@ export default function Home() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
                     <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
                     <span>{lang === "ta" ? "38 தலைநகரங்கள்" : "38 Collectorates"}</span>
@@ -1959,24 +1962,24 @@ export default function Home() {
                 <div className="mt-auto flex flex-wrap items-center gap-1.5">
                   <a
                     href={`tel:${currentDistrictData.phone}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-800 hover:border-emerald-400"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-800 hover:border-emerald-400 max-lg:min-h-10"
                   >
                     <PhoneCall className="h-3 w-3" aria-hidden="true" />
                     <span>{currentDistrictData.phone}</span>
                   </a>
                   <a
                     href={`mailto:${currentDistrictData.email}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-paper px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-ink"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-paper px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-ink max-lg:min-h-10"
                   >
                     <Mail className="h-3 w-3" aria-hidden="true" />
-                    <span>{currentDistrictData.email}</span>
+                    <span className="min-w-0 break-all">{currentDistrictData.email}</span>
                   </a>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <Link
                     href="/districts"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-brand"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-brand max-lg:min-h-11"
                   >
                     <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{lang === "ta" ? "38 ஆட்சியரகப் பட்டியல்" : "Collectorate Directory"}</span>
@@ -1985,7 +1988,7 @@ export default function Home() {
                     href={currentDistrictData.portal}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
+                    className="inline-flex h-11 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
                   >
                     <span>{lang === "ta" ? "மாவட்ட இணையதளம்" : "District Portal"}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2002,7 +2005,7 @@ export default function Home() {
         <section
           id="orders-notices"
           aria-label="Government Orders and Documents"
-          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -2027,7 +2030,7 @@ export default function Home() {
               </div>
               <Link
                 href="/documents"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து ஆவணங்கள்" : "Document Archive"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2111,7 +2114,7 @@ export default function Home() {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
+                      className="inline-flex h-11 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
                     >
                       <span>{lang === "ta" ? "திறக்க" : "Open Portal"}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2119,7 +2122,7 @@ export default function Home() {
                   ) : (
                     <Link
                       href={item.href}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
+                      className="inline-flex h-11 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors hover:bg-brand"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{lang === "ta" ? "பதிவிறக்கம்" : "Download"}</span>
@@ -2138,7 +2141,7 @@ export default function Home() {
         <section
           id="egov-portals"
           aria-label="e-Governance Portal Directory"
-          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -2162,14 +2165,14 @@ export default function Home() {
               </div>
               <Link
                 href="/services"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து மின்-சேவைகள்" : "All Digital Services"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {E_GOVERNANCE_PORTALS.map((portal, idx) => {
                 const PortalIcon =
                   portal.id === "egov-patta"
@@ -2222,11 +2225,11 @@ export default function Home() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                       <span className="truncate font-mono text-xs font-medium text-slate-500 group-hover:text-brand">
                         {host}
                       </span>
-                      <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                      <span className="inline-flex h-10 lg:h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                         <span>{lang === "ta" ? "திறக்க" : "Visit"}</span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                       </span>
@@ -2244,7 +2247,7 @@ export default function Home() {
         <section
           id="welfare-schemes"
           aria-label="Schemes and Benefits"
-          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -2268,14 +2271,14 @@ export default function Home() {
               </div>
               <Link
                 href="/schemes"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "அனைத்து திட்டங்கள்" : "All Welfare Schemes"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
                 title_en: "Kalaignar Magalir Urimai Thittam",
@@ -2361,12 +2364,12 @@ export default function Home() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                       <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{lang === "ta" ? "தகுதி விவரம்" : "Eligibility"}</span>
                     </span>
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                    <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                       <span>{lang === "ta" ? "பார்க்க" : "Explore"}</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
@@ -2384,7 +2387,7 @@ export default function Home() {
         <section
           id="announcements"
           aria-label="Announcements and Recruitment"
-          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-white border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -2410,14 +2413,14 @@ export default function Home() {
                 href="https://www.tnpsc.gov.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "டிஎன்பிஎஸ்சி தளம்" : "TNPSC Portal"}</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="card-hscroll grid grid-cols-1 md:grid-cols-2 gap-4">
               <a
                 href="https://www.tnpsc.gov.in/"
                 target="_blank"
@@ -2457,12 +2460,12 @@ export default function Home() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                     <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{lang === "ta" ? "அறிவிக்கை எண் 02/2026" : "Advt No. 02/2026"}</span>
                   </span>
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                  <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                     <span>{lang === "ta" ? "அறிவிக்கை" : "Notification"}</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
@@ -2505,12 +2508,12 @@ export default function Home() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                     <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{lang === "ta" ? "செய்தி மக்கள் தொடர்பு (DIPR)" : "SDMA & DIPR Bulletin"}</span>
                   </span>
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                  <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                     <span>{lang === "ta" ? "முன்னெச்சரிக்கை" : "Read Advisory"}</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </span>
@@ -2526,7 +2529,7 @@ export default function Home() {
         <section
           id="tourism"
           aria-label="Tourism and Culture"
-          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-paper border-b border-slate-200 py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -2552,14 +2555,14 @@ export default function Home() {
                 href="https://www.tamilnadutourism.tn.gov.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "TTDC சுற்றுலா தளம்" : "Official TTDC Portal"}</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {TOURISM_HIGHLIGHTS.map((spot, idx) => {
               const SpotIcon = spot.id === "tour-nilgiris" ? Compass : Landmark;
               return (
@@ -2599,12 +2602,12 @@ export default function Home() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 group-hover:text-brand">
                       <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{lang === "ta" ? "TTDC வழிகாட்டி" : "TTDC Guide"}</span>
                     </span>
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
+                    <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-brand-ink px-3 text-xs font-semibold text-white transition-colors group-hover:bg-brand">
                       <span>{lang === "ta" ? "பார்க்க" : "Explore"}</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
@@ -2622,7 +2625,7 @@ export default function Home() {
         <section
           id="emergency-help"
           aria-label="Emergency and Grievance Help"
-          className="w-full bg-white py-8 sm:py-10 scroll-mt-14"
+          className="w-full bg-white py-8 sm:py-10 scroll-mt-20 lg:scroll-mt-14"
         >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 flex flex-col justify-between gap-3 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-end">
@@ -2647,14 +2650,14 @@ export default function Home() {
               </div>
               <Link
                 href="/grievances"
-                className="inline-flex h-[calc(30px*var(--font-scale))] shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
+                className="inline-flex h-[calc(30px*var(--font-scale))] max-lg:min-h-11 shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-[calc(11px*var(--font-scale))] leading-none font-semibold text-slate-700 hover:border-slate-400 hover:text-ink transition-colors whitespace-nowrap self-start sm:self-end"
               >
                 <span>{lang === "ta" ? "குறைதீர்ப்பு தளம்" : "Grievance Redressal"}</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="card-hscroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {EMERGENCY_HELPLINES.map((hl, idx) => {
                 const HelplineIcon =
                   hl.id === "hl-108"
@@ -2706,11 +2709,11 @@ export default function Home() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                       <span className="font-mono text-base font-bold tracking-wider text-ink">
                         {hl.number}
                       </span>
-                      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition-colors group-hover:bg-red-700">
+                      <span className="inline-flex h-10 lg:h-8 items-center gap-1.5 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white transition-colors group-hover:bg-red-700">
                         <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{lang === "ta" ? "அழைக்க" : "Call"}</span>
                       </span>
@@ -2727,6 +2730,7 @@ export default function Home() {
         <FooterSitemap lang={lang} />
       </main>
       </div>
+      <BackToTop lang={lang} />
     </div>
   );
 }

@@ -38,14 +38,14 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`h-full overflow-x-hidden ${manrope.variable} ${tamil.variable} ${mono.variable}`}
     >
-      <body className="min-h-full max-w-full overflow-x-hidden flex flex-col bg-paper text-ink antialiased font-sans">
+      <body className="min-h-full max-w-full overflow-x-clip flex flex-col bg-paper text-ink antialiased font-sans">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand focus:text-white focus:rounded-md focus:outline-none"
         >
           Skip to main content / முதன்மைப் பகுதிக்குச் செல்க
         </a>
-        <div className="flex-1 max-w-full overflow-x-hidden flex flex-col">
+        <div className="flex-1 max-w-full overflow-x-clip flex flex-col">
           {children}
         </div>
       </body>
