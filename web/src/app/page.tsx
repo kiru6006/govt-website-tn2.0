@@ -161,6 +161,29 @@ export default function Home() {
   const [lang, setLang] = useState<"ta" | "en">("en");
   const [workspace, setWorkspace] = useState<"public" | "official">("public");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // Sync persisted sidebar collapse state & Ctrl+B shortcut across routes
+  useEffect(() => {
+    const saved = localStorage.getItem("tngov_sidebar_collapsed");
+    if (saved !== null) {
+      setSidebarCollapsed(saved === "true");
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        setSidebarCollapsed((prev) => {
+          const next = !prev;
+          localStorage.setItem("tngov_sidebar_collapsed", String(next));
+          return next;
+        });
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
   const [inlineCategoryTab, setInlineCategoryTab] = useState("cat-cert");
   const [popularServicesView, setPopularServicesView] = useState<"card" | "list">("card");
@@ -498,7 +521,7 @@ export default function Home() {
       {/* =========================================================================
           SECTION 1 & 2: STANDARD UNIFIED TOP BAR + COMPACT PORTAL SUB-NAV
           ========================================================================= */}
-      <header className="shrink-0 relative z-40 lg:static bg-white">
+      <header role="banner" className="shrink-0 relative z-40 lg:static bg-white">
         {/* 1. Standard Top Header Bar (Matches AppShell across entire website) */}
         <div className="border-b border-slate-200 bg-white text-ink flex flex-wrap items-center justify-between px-3 md:px-4 py-2 select-none gap-2">
           <div className="flex items-center gap-2 md:gap-3 min-w-0 max-sm:w-full">

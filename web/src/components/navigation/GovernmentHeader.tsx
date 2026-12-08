@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Search,
   Menu,
@@ -71,11 +71,12 @@ const HOMEPAGE_SECTION_GROUPS: Array<{
   },
   {
     id: "grp-notices",
-    title_en: "Notices & Helplines",
-    title_ta: "அரசாணைகள் & அவசர உதவி",
+    title_en: "Notices, Tourism & Helplines",
+    title_ta: "அரசாணைகள், சுற்றுலா & அவசர உதவி",
     items: [
       { href: "#orders-notices", label_en: "Government Orders & Notices", label_ta: "அரசாணைகள் பலகை" },
       { href: "#announcements", label_en: "Jobs & Announcements", label_ta: "ஆட்சேர்ப்பு & செய்திகள்" },
+      { href: "#tourism", label_en: "Tourism & Heritage", label_ta: "சுற்றுலா & பாரம்பரியம்" },
       { href: "#emergency-help", label_en: "24x7 Emergency Helplines", label_ta: "24x7 அவசர உதவி எண்கள்", isEmergency: true },
     ],
   },
@@ -83,13 +84,13 @@ const HOMEPAGE_SECTION_GROUPS: Array<{
 
 export default function GovernmentHeader({
   lang,
-  onSearch,
-  isHomepage = false,
   sidebarCollapsed = false,
   onToggleSidebar,
 }: GovernmentHeaderProps) {
-  const router = useRouter();
-  const [headerSearch, setHeaderSearch] = useState("");
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const resolveHref = (href: string) => (href.startsWith("#") && !onHome ? `/${href}` : href);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedMobileCategory, setExpandedMobileCategory] = useState<string | null>(null);
   const [contactsDropdownOpen, setContactsDropdownOpen] = useState(false);
@@ -162,17 +163,6 @@ export default function GovernmentHeader({
     };
   }, [mobileMenuOpen]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = headerSearch.trim();
-    if (!q) return;
-    if (onSearch) {
-      onSearch(q);
-    } else {
-      router.push(`/search?q=${encodeURIComponent(q)}`);
-    }
-  };
-
   const renderMenuSearch = (
     query: string,
     setQuery: (val: string) => void,
@@ -205,70 +195,83 @@ export default function GovernmentHeader({
   );
 
   return (
-    <div ref={headerRef} className={`w-full relative z-30 ${isHomepage ? "bg-white" : "bg-white border-b border-slate-200"}`}>
-      {isHomepage ? (
-        /* HOMEPAGE: Gazette index — numbered services, then one ink directory capsule */
-        <div className="relative w-full border-b border-slate-200">
-          <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-marigold" aria-hidden="true" />
-          <div className="flex h-12 w-full items-center gap-2 px-3 md:px-4">
-            {onToggleSidebar && (
-              <button
-                type="button"
-                onClick={onToggleSidebar}
-                title={`Toggle sidebar (Ctrl+B) - Currently ${sidebarCollapsed ? "Collapsed" : "Expanded"}`}
-                aria-label={`Toggle left sidebar - currently ${sidebarCollapsed ? "collapsed" : "expanded"}`}
-                className="hidden lg:inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-slate-400 hover:bg-slate-50 shrink-0 transition-colors"
-              >
-                {sidebarCollapsed ? (
-                  <PanelLeftOpen className="w-4 h-4" />
-                ) : (
-                  <PanelLeftClose className="w-4 h-4" />
-                )}
-              </button>
-            )}
-            <div className="flex-1 min-w-0 flex items-center justify-between lg:justify-center max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+    <div ref={headerRef} className="w-full relative z-30 bg-white">
+      {/* STANDARD PORTAL NAVBAR ROW 2: Gazette index — numbered services, then one ink directory capsule */}
+      <div className="relative w-full border-b border-slate-200">
+        <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-marigold" aria-hidden="true" />
+        <div className="flex h-12 w-full items-center gap-2 px-3 md:px-4">
+          {onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              title={`Toggle sidebar (Ctrl+B) - Currently ${sidebarCollapsed ? "Collapsed" : "Expanded"}`}
+              aria-label={`Toggle left sidebar - currently ${sidebarCollapsed ? "collapsed" : "expanded"}`}
+              className="hidden lg:inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-slate-400 hover:bg-slate-50 shrink-0 transition-colors"
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
+          )}
+          <div className="flex-1 min-w-0 flex items-center justify-between lg:justify-center max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
             <div className="flex w-full lg:w-auto justify-between lg:justify-center items-center gap-2 lg:gap-6 xl:gap-8 flex-nowrap">
-            <div className="flex min-w-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-navigation-drawer"
-                aria-label={lang === "ta" ? "முழு மெனுவை திறக்க" : "Open Navigation Menu"}
-              >
-                <Menu className="w-4 h-4 text-white" />
-                <span>{lang === "ta" ? "மெனு" : "Menu"}</span>
-              </button>
-
-              <nav
-                aria-label={lang === "ta" ? "அடிக்கடி பயன்படும் சேவைகள்" : "Often used services"}
-                className="hidden lg:flex items-center min-w-0 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                {QUICK_ACCESS_ITEMS.slice(0, 4).map((item, index) => (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    title={lang === "ta" ? item.title_ta : item.title_en}
-                    className="group inline-flex items-center gap-1.5 h-12 px-2 xl:px-2.5 text-ink hover:text-brand border-b-2 border-transparent hover:border-marigold font-medium text-[13px] leading-none whitespace-nowrap shrink-0"
-                  >
-                    <span className="font-mono text-[11px] tabular-nums tracking-tight text-marigold">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span>{lang === "ta" ? (quickStripTamilLabels[item.id] ?? item.title_ta) : item.title_en}</span>
-                  </Link>
-                ))}
-                <span className="h-4 w-px bg-slate-200 mx-1.5 xl:mx-2 shrink-0" aria-hidden="true" />
-                <Link
-                  href="/assisted"
-                  title={lang === "ta" ? "இ-சேவை உதவியாளர்" : "e-Sevai Kiosk"}
-                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold text-xs leading-none whitespace-nowrap shrink-0"
+              <div className="flex min-w-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-md bg-brand-ink text-white text-[13px] leading-none font-semibold whitespace-nowrap shrink-0"
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-navigation-drawer"
+                  aria-label={lang === "ta" ? "முழு மெனுவை திறக்க" : "Open Navigation Menu"}
                 >
-                  <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-500 shrink-0" aria-hidden="true" />
-                  <span>{lang === "ta" ? "இ-சேவை மையம்" : "e-Sevai Kiosk"}</span>
-                </Link>
-              </nav>
-            </div>
+                  <Menu className="w-4 h-4 text-white" />
+                  <span>{lang === "ta" ? "மெனு" : "Menu"}</span>
+                </button>
+
+                <nav
+                  aria-label={lang === "ta" ? "அடிக்கடி பயன்படும் சேவைகள்" : "Often used services"}
+                  className="hidden lg:flex items-center min-w-0 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {QUICK_ACCESS_ITEMS.slice(0, 4).map((item, index) => {
+                    const targetHref = resolveHref(item.href);
+                    const isActive = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.id}
+                        href={targetHref}
+                        aria-current={isActive ? "page" : undefined}
+                        title={lang === "ta" ? item.title_ta : item.title_en}
+                        className={`group inline-flex items-center gap-1.5 h-12 px-2 xl:px-2.5 border-b-2 font-medium text-[13px] leading-none whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? "border-marigold text-brand"
+                            : "border-transparent text-ink hover:text-brand hover:border-marigold"
+                        }`}
+                      >
+                        <span className="font-mono text-[11px] tabular-nums tracking-tight text-marigold">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span>{lang === "ta" ? (quickStripTamilLabels[item.id] ?? item.title_ta) : item.title_en}</span>
+                      </Link>
+                    );
+                  })}
+                  <span className="h-4 w-px bg-slate-200 mx-1.5 xl:mx-2 shrink-0" aria-hidden="true" />
+                  <Link
+                    href="/assisted"
+                    aria-current={pathname === "/assisted" ? "page" : undefined}
+                    title={lang === "ta" ? "இ-சேவை உதவியாளர்" : "e-Sevai Kiosk"}
+                    className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border font-semibold text-xs leading-none whitespace-nowrap shrink-0 transition-colors ${
+                      pathname === "/assisted"
+                        ? "border-emerald-400 bg-emerald-100 text-emerald-800"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-500 shrink-0" aria-hidden="true" />
+                    <span>{lang === "ta" ? "இ-சேவை மையம்" : "e-Sevai Kiosk"}</span>
+                  </Link>
+                </nav>
+              </div>
 
           <div className="flex flex-nowrap items-center gap-2 shrink-0">
             {/* Ink directory capsule: three menus, then the marigold action */}
@@ -340,27 +343,47 @@ export default function GovernmentHeader({
                               {lang === "ta" ? grp.title_ta : grp.title_en}
                             </span>
                             <div className="space-y-0.5">
-                              {grp.items.map((item) => (
-                                <a
-                                  key={item.href}
-                                  href={item.href}
-                                  onClick={closeAllDropdowns}
-                                  className={`flex items-center justify-between px-2.5 py-1 rounded transition-colors ${
-                                    item.isEmergency
-                                      ? "text-red-700 hover:bg-red-50 font-bold"
-                                      : "text-slate-700 hover:bg-sky-50 hover:text-brand-deep font-medium"
-                                  }`}
-                                >
-                                  <span>{lang === "ta" ? item.label_ta : item.label_en}</span>
-                                  <span
-                                    className={`text-xs font-mono ${
-                                      item.isEmergency ? "text-red-500" : "text-slate-400"
-                                    }`}
+                              {grp.items.map((item) => {
+                                const targetHref = resolveHref(item.href);
+                                const itemClass = `flex items-center justify-between px-2.5 py-1 rounded transition-colors ${
+                                  item.isEmergency
+                                    ? "text-red-700 hover:bg-red-50 font-bold"
+                                    : "text-slate-700 hover:bg-sky-50 hover:text-brand-deep font-medium"
+                                }`;
+                                return onHome ? (
+                                  <a
+                                    key={item.href}
+                                    href={targetHref}
+                                    onClick={closeAllDropdowns}
+                                    className={itemClass}
                                   >
-                                    {item.href}
-                                  </span>
-                                </a>
-                              ))}
+                                    <span>{lang === "ta" ? item.label_ta : item.label_en}</span>
+                                    <span
+                                      className={`text-xs font-mono ${
+                                        item.isEmergency ? "text-red-500" : "text-slate-400"
+                                      }`}
+                                    >
+                                      {item.href}
+                                    </span>
+                                  </a>
+                                ) : (
+                                  <Link
+                                    key={item.href}
+                                    href={targetHref}
+                                    onClick={closeAllDropdowns}
+                                    className={itemClass}
+                                  >
+                                    <span>{lang === "ta" ? item.label_ta : item.label_en}</span>
+                                    <span
+                                      className={`text-xs font-mono ${
+                                        item.isEmergency ? "text-red-500" : "text-slate-400"
+                                      }`}
+                                    >
+                                      {item.href}
+                                    </span>
+                                  </Link>
+                                );
+                              })}
                             </div>
                           </div>
                         ))
@@ -549,75 +572,8 @@ export default function GovernmentHeader({
           </div>
           </div>
           </div>
-          </div>
         </div>
-      ) : (
-        /* SUB-PAGES: Full branding + prominent search box */
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row justify-between items-center gap-3 sm:gap-4 max-w-full">
-          <div className="flex items-center justify-between w-full lg:w-auto gap-3 min-w-0">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-brand rounded-lg p-0.5 min-w-0"
-            >
-              <div className="emblem-plate relative w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center p-0.5 bg-white rounded-full border border-slate-200">
-                <img
-                  src={`${basePath}/tn-emblem.png`}
-                  alt={lang === "ta" ? "தமிழ்நாடு அரசு சின்னம்" : "Government of Tamil Nadu Emblem"}
-                  className="w-full h-full object-contain transition-transform group-hover:scale-105"
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith("/tn-emblem.png")) {
-                      e.currentTarget.src = "/tn-emblem.png";
-                    }
-                  }}
-                />
-              </div>
-              <div className="min-w-0">
-                <span className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-ink leading-tight truncate block">
-                  {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
-                </span>
-                <p className="text-xs font-semibold text-brand leading-snug truncate">
-                  {lang === "ta" ? "ஒருங்கிணைந்த டிஜிட்டல் தளம் 2.0" : "Unified Digital Portal 2.0"}
-                </p>
-              </div>
-            </Link>
-          </div>
-
-          <div className="w-full lg:w-auto flex-1 max-w-xl flex items-center gap-2">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="flex-1 relative flex items-center"
-              role="search"
-            >
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-              <input
-                type="search"
-                value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                placeholder={
-                  lang === "ta"
-                    ? "சேவை, சான்றிதழ், அரசாணை, அதிகாரி தேடுக..."
-                    : "Search service, certificate, G.O., officer..."
-                }
-                className="w-full pl-9 pr-20 py-1.5 text-xs bg-paper focus:bg-white border border-slate-300 rounded-lg focus:outline-none"
-                aria-label="Global Search"
-              />
-              <button
-                type="submit"
-                className="absolute right-1 px-2.5 py-1 text-xs font-semibold text-white bg-brand hover:bg-brand-hover rounded-md transition-colors"
-              >
-                {lang === "ta" ? "தேடு" : "Search"}
-              </button>
-            </form>
-
-            <Link
-              href="/services"
-              className="hidden sm:inline-flex btn btn--primary btn--sm"
-            >
-              <span>{lang === "ta" ? "அனைத்து சேவைகள்" : "All Services"}</span>
-            </Link>
-          </div>
-        </div>
-      )}
+      </div>
 
       {/* =========================================================================
           MOBILE NAVIGATION DRAWER
@@ -702,7 +658,7 @@ export default function GovernmentHeader({
                               {grp.items.map((item) => (
                                 <li key={item.id}>
                                   <Link
-                                    href={item.href}
+                                    href={resolveHref(item.href)}
                                     onClick={() => setMobileMenuOpen(false)}
                                     className="block py-2 text-[13px] text-slate-600 hover:text-brand-deep font-medium"
                                   >

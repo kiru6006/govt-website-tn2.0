@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   FileText,
   MapPin,
@@ -33,6 +34,9 @@ interface QuickAccessBarProps {
 }
 
 export default function QuickAccessBar({ lang }: QuickAccessBarProps) {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+
   return (
     <section
       aria-label="Frequently Used Citizen Services Quick Bar"
@@ -44,10 +48,11 @@ export default function QuickAccessBar({ lang }: QuickAccessBarProps) {
         </span>
         {QUICK_ACCESS_ITEMS.map((item) => {
           const IconComp = iconMap[item.iconName] || FileText;
+          const targetHref = item.href.startsWith("#") && !onHome ? `/${item.href}` : item.href;
           return (
             <Link
               key={item.id}
-              href={item.href}
+              href={targetHref}
               className="chip hover:border-brand hover:text-brand"
             >
               <IconComp className="w-3.5 h-3.5 text-brand shrink-0" />

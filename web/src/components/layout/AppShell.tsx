@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import StandardHeaderControls from "@/components/navigation/StandardHeaderControls";
+import GovernmentHeader from "@/components/navigation/GovernmentHeader";
+import QuickAccessBar from "@/components/navigation/QuickAccessBar";
 import {
   Home,
   FileText,
@@ -15,11 +17,6 @@ import {
   BarChart3,
   Landmark,
   PhoneCall,
-  Menu,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  Search,
   ShieldAlert,
   LayoutDashboard,
   CheckCircle,
@@ -42,7 +39,6 @@ export default function AppShell({
   onLanguageChange,
 }: AppShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
 
   // Workspace Mode (public citizen vs authenticated official)
   const [workspace, setWorkspace] = useState<"public" | "official">(
@@ -52,10 +48,6 @@ export default function AppShell({
   const [lang, setLang] = useState<"en" | "ta">(propLang || "en");
   // Left sidebar state: expanded (224px) vs collapsed (64px)
   const [collapsed, setCollapsed] = useState(false);
-  // Mobile drawer open state
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  // Global search input
-  const [globalSearch, setGlobalSearch] = useState("");
 
   const basePath = process.env.NODE_ENV === "production" ? (process.env.NEXT_PUBLIC_BASE_PATH || "/govt-website-tn2.0") : "";
 
@@ -93,21 +85,8 @@ export default function AppShell({
     if (onLanguageChange) onLanguageChange(nextLang);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (globalSearch.trim()) {
-      router.push(`/search?q=${encodeURIComponent(globalSearch.trim())}`);
-    }
-  };
-
-  // Close mobile drawer on route change or Escape
-  useEffect(() => {
-    setMobileDrawerOpen(false);
-  }, [pathname]);
-
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileDrawerOpen(false);
       // Shortcut Ctrl+B or Cmd+B to toggle sidebar
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
         e.preventDefault();
@@ -169,10 +148,10 @@ export default function AppShell({
       label_en: "Contact Directory",
       label_ta: "அரசு தொடர்பு வழிகாட்டி",
       icon: Users,
-      badge: "845+",
+      badge: "857+",
       subsections: [
         { href: "/#contact-directory-preview", label_en: "Directory Search", label_ta: "தொடர்பு தேடல்" },
-        { href: "/contact-directory?tab=leadership", label_en: "Cabinet Ministers (35)", label_ta: "அமைச்சரவை (35)" },
+        { href: "/contact-directory?tab=leadership", label_en: "Ministers Cabinet (35)", label_ta: "அமைச்சரவை (35)" },
       ],
     },
     {
@@ -187,8 +166,8 @@ export default function AppShell({
     },
     {
       href: "/districts",
-      label_en: "Districts",
-      label_ta: "மாவட்டங்கள் (38)",
+      label_en: "Districts (38)",
+      label_ta: "மாவட்டங்கள்",
       icon: MapPin,
       subsections: [
         { href: "/#districts-departments", label_en: "38 Collectorates", label_ta: "38 ஆட்சியரகங்கள்" },
@@ -308,105 +287,72 @@ export default function AppShell({
   };
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col bg-paper text-ink">
-      {/* 1. TOP UTILITY BAR (No duplicate primary menu) */}
-      <header
-        role="banner"
-        className="sticky top-0 md:static shrink-0 relative z-40 border-b border-slate-200 bg-white text-ink flex items-center justify-between px-3 md:px-4 py-2 select-none"
-      >
-        <div className="flex items-center gap-2 md:gap-3">
-          {/* Mobile Drawer Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileDrawerOpen(true)}
-            aria-label="Open navigation menu"
-            className="md:hidden icon-btn"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+    <div className="home-mobile min-h-screen lg:h-screen lg:overflow-hidden flex flex-col font-sans transition-colors bg-paper text-ink">
+      {/* =========================================================================
+          SECTION 1 & 2: STANDARD UNIFIED TOP BAR + COMPACT PORTAL SUB-NAV
+          (Matches Homepage Navbar 1-to-1 across the entire dashboard)
+          ========================================================================= */}
+      <header role="banner" className="shrink-0 relative z-40 lg:static bg-white">
+        {/* 1. Standard Top Header Bar */}
+        <div className="border-b border-slate-200 bg-white text-ink flex flex-wrap items-center justify-between px-3 md:px-4 py-2 select-none gap-2">
+          <div className="flex items-center gap-2 md:gap-3 min-w-0 max-sm:w-full">
+            <Link
+              href="/"
+              className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand rounded min-w-0 max-lg:min-h-11"
+            >
+              <div className="emblem-plate w-10 h-10 md:w-8 md:h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center shrink-0">
+                <img
+                  src={`${basePath}/tn-emblem.png`}
+                  alt="TN Emblem"
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    e.currentTarget.src = "/tn-emblem.png";
+                  }}
+                />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-bold text-sm text-brand leading-tight truncate">
+                  {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
+                </span>
+                <span className="text-xs text-slate-500 leading-tight truncate">
+                  {lang === "ta"
+                    ? "டிஜிட்டல் பொது சேவை தளம் 2.0"
+                    : "Digital Portal 2.0 | GIGW 3.0 Verified"}
+                </span>
+              </div>
+            </Link>
+          </div>
 
-          {/* Desktop Sidebar Collapse Toggle */}
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            title={`Toggle sidebar (Ctrl+B) - Currently ${
-              collapsed ? "Collapsed" : "Expanded"
-            }`}
-            aria-label={`Toggle left sidebar - currently ${
-              collapsed ? "collapsed" : "expanded"
-            }`}
-            className="hidden md:inline-flex icon-btn"
-          >
-            {collapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" />
-            )}
-          </button>
-
-          {/* Emblem & Portal Branding */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand rounded"
-          >
-            <div className="emblem-plate w-8 h-8 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center flex-shrink-0">
-              <img
-                src={`${basePath}/tn-emblem.png`}
-                alt="TN Emblem"
-                className="w-full h-full object-contain"
-                onError={(e) => {
-                  e.currentTarget.src = "/tn-emblem.png";
-                }}
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-xs md:text-sm text-brand leading-tight">
-                {lang === "ta" ? "தமிழ்நாடு அரசு" : "Government of Tamil Nadu"}
-              </span>
-              <span className="text-xs text-slate-500 hidden sm:inline leading-tight">
-                {lang === "ta"
-                  ? "டிஜிட்டல் பொது சேவை தளம் 2.0"
-                  : "Digital Portal 2.0 | GIGW 3.0 Verified"}
-              </span>
-            </div>
-          </Link>
+          <div className="home-topbar-controls w-full sm:w-auto sm:ml-auto">
+            <StandardHeaderControls
+              workspace={workspace}
+              onWorkspaceChange={handleWorkspaceToggle}
+              lang={lang}
+              onLanguageChange={handleLanguageToggle}
+            />
+          </div>
         </div>
 
-        {/* Global Compact Search */}
-        <form
-          onSubmit={handleSearchSubmit}
-          className="hidden lg:flex items-center relative w-64 xl:w-80"
-          role="search"
-        >
-          <Search className="w-4 h-4 text-slate-400 absolute left-2.5 pointer-events-none" />
-          <input
-            type="search"
-            value={globalSearch}
-            onChange={(e) => setGlobalSearch(e.target.value)}
-            placeholder={
-              lang === "ta"
-                ? "சேவைகள், G.O., தொடர்புகள்..."
-                : "Search services, G.O., officials..."
-            }
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-paper hover:bg-white focus:bg-white border border-slate-300 rounded-md focus:outline-none text-ink placeholder-slate-400"
-          />
-        </form>
-
-        {/* Utility Controls: Standard 5-Control Strip across entire website */}
-        <StandardHeaderControls
-          workspace={workspace}
-          onWorkspaceChange={handleWorkspaceToggle}
+        {/* 2. Compact Secondary Strip: Quick Access & Sections/Contacts/Departments Menus */}
+        <GovernmentHeader
           lang={lang}
-          onLanguageChange={handleLanguageToggle}
+          isHomepage={pathname === "/"}
+          sidebarCollapsed={collapsed}
+          onToggleSidebar={toggleSidebar}
         />
+
+        {/* Quick Access Action Strip (Mobile/Tablet drawer & overflow fallback) */}
+        <div className="lg:hidden">
+          <QuickAccessBar lang={lang} />
+        </div>
       </header>
 
-      {/* 2. BODY SHELL: Fixed Left Sidebar + Independently Scrollable Main Content */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      {/* 2-COLUMN APPLICATION SHELL: FIXED LEFT SIDEBAR + INDEPENDENTLY SCROLLABLE MAIN CONTENT */}
+      <div className="flex-1 flex lg:min-h-0 lg:overflow-hidden">
         {/* DESKTOP FIXED LEFT SIDEBAR */}
         <aside
           aria-label="Main Navigation"
-          className={`hidden md:flex flex-col flex-shrink-0 h-full min-h-0 overflow-hidden transition-all duration-200 border-r border-slate-200 bg-white text-slate-700 select-none ${
+          className={`hidden lg:flex flex-col flex-shrink-0 h-full min-h-0 overflow-hidden transition-all duration-200 border-r border-slate-200 bg-white text-slate-700 select-none ${
             collapsed ? "w-[64px]" : "w-[224px]"
           }`}
         >
@@ -419,8 +365,8 @@ export default function AppShell({
             {!collapsed ? (
               <div className="flex items-center gap-2">
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    workspace === "official" ? "bg-amber-500" : "bg-emerald-500"
+                  className={`w-2 h-2 rounded-[2px] ${
+                    workspace === "official" ? "bg-marigold" : "bg-emerald-500"
                   }`}
                 />
                 <span className="text-xs font-bold tracking-wider text-slate-500">
@@ -435,8 +381,8 @@ export default function AppShell({
               </div>
             ) : (
               <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  workspace === "official" ? "bg-amber-500" : "bg-emerald-500"
+                className={`w-2 h-2 rounded-[2px] ${
+                  workspace === "official" ? "bg-marigold" : "bg-emerald-500"
                 }`}
                 title={workspace === "official" ? "Official" : "Citizen"}
               />
@@ -478,7 +424,7 @@ export default function AppShell({
                         className={`text-xs px-1.5 py-0.5 rounded font-bold ${
                           active
                             ? "bg-brand text-white"
-                            : "bg-slate-200 text-slate-700"
+                            : "bg-slate-100 text-slate-700"
                         }`}
                       >
                         {item.badge}
@@ -525,136 +471,12 @@ export default function AppShell({
           )}
         </aside>
 
-        {/* MOBILE SLIDE-OUT DRAWER */}
-        {mobileDrawerOpen && (
-          <div
-            className="fixed inset-0 z-50 md:hidden flex"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation drawer"
-          >
-            {/* Backdrop */}
-            <div
-              className="fixed inset-0 bg-slate-950/60 m-fade"
-              onClick={() => setMobileDrawerOpen(false)}
-            />
-            {/* Drawer Panel */}
-            <div className="relative w-72 max-w-[80vw] bg-white h-full flex flex-col z-10 border-r border-slate-200 m-sheet">
-              {/* Header */}
-              <div className="flex items-center justify-between p-3 border-b border-slate-200 bg-slate-50">
-                <div className="flex items-center gap-2">
-                  <div className="emblem-plate w-7 h-7 rounded-full bg-white border border-slate-200 p-0.5 flex items-center justify-center">
-                    <img
-                      src={`${basePath}/tn-emblem.png`}
-                      alt="TN Emblem"
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        e.currentTarget.src = "/tn-emblem.png";
-                      }}
-                    />
-                  </div>
-                  <span className="font-bold text-sm text-brand">
-                    {lang === "ta" ? "தமிழ்நாடு அரசு 2.0" : "Govt of Tamil Nadu 2.0"}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="p-1.5 rounded-md hover:bg-slate-200 text-slate-600 focus:outline-none"
-                  aria-label="Close menu"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Mobile Workspace Toggle */}
-              <div className="p-3 border-b border-slate-100 bg-paper">
-                <div className="seg w-full flex" role="group" aria-label="Workspace mode">
-                  <button
-                    type="button"
-                    aria-pressed={workspace === "public"}
-                    onClick={() => handleWorkspaceToggle("public")}
-                    className="flex-1"
-                  >
-                    {lang === "ta" ? "பொதுமக்கள்" : "Citizen"}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={workspace === "official"}
-                    onClick={() => handleWorkspaceToggle("official")}
-                    className="flex-1"
-                  >
-                    {lang === "ta" ? "அரசு பணியகம்" : "Official"}
-                  </button>
-                </div>
-              </div>
-
-              {/* Mobile Search Input */}
-              <form onSubmit={handleSearchSubmit} className="p-3 border-b border-slate-100">
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" />
-                  <input
-                    type="search"
-                    value={globalSearch}
-                    onChange={(e) => setGlobalSearch(e.target.value)}
-                    placeholder={
-                      lang === "ta" ? "தேடுக..." : "Search portal..."
-                    }
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-paper border border-slate-300 rounded-md focus:outline-none"
-                  />
-                </div>
-              </form>
-
-              {/* Nav Links */}
-              <nav className="flex-1 overflow-y-auto p-2 space-y-1 scroll-thin">
-                {currentNav.map((item) => {
-                  const active = isRouteActive(item.href, item.exact);
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`side-item flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium ${
-                        active
-                          ? "bg-brand-50 text-brand font-bold"
-                          : "text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Icon className="w-4 h-4 text-slate-500" />
-                        <span>{lang === "ta" ? item.label_ta : item.label_en}</span>
-                      </div>
-                      {item.badge && (
-                        <span className="text-xs px-1.5 py-0.5 rounded font-bold bg-slate-200 text-slate-700">
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              {/* Drawer Footer */}
-              <div className="p-3 border-t border-slate-200 bg-slate-50 text-xs">
-                <a
-                  href="tel:1100"
-                  className="flex items-center justify-center gap-2 w-full py-2 bg-red-600 text-white font-bold rounded-md"
-                >
-                  <PhoneCall className="w-4 h-4" />
-                  <span>{lang === "ta" ? "1100 உதவி எண்" : "Call 1100 Helpline"}</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* 3. MAIN CONTENT CONTAINER (Compact padding, zero excessive whitespace) */}
         <main
           id="main-content"
           role="main"
           data-enter-page=""
-          className="flex-1 min-w-0 min-h-0 md:overflow-y-auto scroll-smooth flex flex-col focus:outline-none"
+          className="flex-1 min-w-0 lg:min-h-0 lg:overflow-y-auto scroll-smooth flex flex-col focus:outline-none"
         >
           <div className="flex-auto shrink-0 w-full">{children}</div>
 
